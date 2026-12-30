@@ -48,3 +48,8 @@ Load unpacked only. Electron MV3 is partial: many MV2 content-script extensions 
 - New-tab script had a syntax error killing tiles, clock, search and customise — fixed.
 - Every toolbar/sidebar button audited: panels toggle shut, ✕/Esc close, toast feedback, back/forward disable when unavailable, reload becomes stop while loading, star explains itself on new-tab/incognito, bookmark remove in panel, real Settings panel, Wave logout/send states fixed, Ctrl+T/W/L/R + Alt+arrows work while a page is focused.
 - Headless click test: `VELO_BUTTON_TEST=1 npm run test:buttons` — 65/65 checks.
+
+
+## Velo Vault (1.7.0)
+
+Built-in password manager: master password → scrypt → AES-256-GCM, encrypted locally. Detects login forms and prompts to save/fill (never auto-submits, off in incognito). Echo account sync uploads only a client-side-encrypted blob. Also available as standalone Velo Vault app.

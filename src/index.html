@@ -57,10 +57,20 @@ button.nav:disabled{opacity:.32;cursor:default}button.nav:disabled:hover{backgro
 .pbtn{display:block;width:100%;text-align:left;margin-top:8px;padding:9px 12px;border-radius:10px;border:1px solid rgba(140,255,220,.25);background:rgba(255,255,255,.06);color:inherit;cursor:pointer;font-size:13px}
 .pbtn:hover{background:rgba(140,255,220,.16)}
 .item button{margin-top:6px;padding:4px 10px;border-radius:8px;border:1px solid rgba(140,255,220,.3);background:rgba(255,255,255,.07);color:inherit;cursor:pointer;font-size:12px}
+#vaultPrompt{display:none;position:fixed;top:100px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(8,28,34,.97);color:#dffff2;border:1px solid rgba(140,255,220,.45);border-radius:14px;padding:10px 14px;font-size:13px;box-shadow:0 10px 30px #0008}
+#vaultPrompt.show{display:flex;gap:10px;align-items:center}
+#vaultPrompt button{padding:6px 12px;border-radius:9px;border:1px solid rgba(140,255,220,.4);background:rgba(62,230,196,.25);color:inherit;cursor:pointer}
+body.light #vaultPrompt{background:#fff;color:#0b3b33}
+.panel input{width:100%;margin:4px 0;padding:9px;border-radius:10px;border:1px solid rgba(140,255,220,.3);background:rgba(0,0,0,.25);color:inherit}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);z-index:50;background:rgba(8,28,34,.97);color:#dffff2;border:1px solid rgba(140,255,220,.4);border-radius:12px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.25s}
 #toast.show{opacity:1;transform:translateX(-50%)}
-body.light #toast{background:#fff;color:#0b3b33}
-</style></head><body><div id="splash" title="Click to skip"><div class="a"></div><div class="v">V</div><div class="t">VELO</div></div><script>setTimeout(()=>document.getElementById('splash').classList.add('gone'),1400);document.getElementById('splash').onclick=e=>e.currentTarget.classList.add('gone');</script><aside id="side"><div class="v">V</div><button class="on" id="sHome" title="Home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3Z"/></svg></button><button id="sBm" title="Bookmarks"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3 H18 V21 L12 16 L6 21Z"/></svg></button><button id="sHist" title="History"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7 V12 L16 14"/></svg></button><button id="sDl" title="Downloads"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 V16 M6 11 L12 17 L18 11 M4 21 H20"/></svg></button><div class="sp"></div><button id="sSet" title="Settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg></button></aside>
+body.light #vaultPrompt{display:none;position:fixed;top:100px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(8,28,34,.97);color:#dffff2;border:1px solid rgba(140,255,220,.45);border-radius:14px;padding:10px 14px;font-size:13px;box-shadow:0 10px 30px #0008}
+#vaultPrompt.show{display:flex;gap:10px;align-items:center}
+#vaultPrompt button{padding:6px 12px;border-radius:9px;border:1px solid rgba(140,255,220,.4);background:rgba(62,230,196,.25);color:inherit;cursor:pointer}
+body.light #vaultPrompt{background:#fff;color:#0b3b33}
+.panel input{width:100%;margin:4px 0;padding:9px;border-radius:10px;border:1px solid rgba(140,255,220,.3);background:rgba(0,0,0,.25);color:inherit}
+#toast{background:#fff;color:#0b3b33}
+</style></head><body><div id="splash" title="Click to skip"><div class="a"></div><div class="v">V</div><div class="t">VELO</div></div><script>setTimeout(()=>document.getElementById('splash').classList.add('gone'),1400);document.getElementById('splash').onclick=e=>e.currentTarget.classList.add('gone');</script><aside id="side"><div class="v">V</div><button class="on" id="sHome" title="Home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3Z"/></svg></button><div class="sp"></div><button id="sVault" title="Velo Vault"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg></button></aside>
 <div id="tabs"></div>
 <div id="bar">
  <div id="logo">Velo</div>
@@ -71,9 +81,9 @@ body.light #toast{background:#fff;color:#0b3b33}
  <input id="addr" placeholder="Search or enter address" spellcheck="false">
  <button class="nav" id="star" title="Bookmark">☆</button>
  <button class="nav" id="bm" title="Bookmarks"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3 H18 V21 L12 16 L6 21Z"/></svg></button>
- <button class="nav" id="hist" title="History"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7 V12 L16 14"/></svg></button><button class="nav" id="inc" title="New incognito tab (Ctrl+Shift+N)">🕶</button><button class="nav" id="sync" title="Sync / export">⇅</button><button class="nav" id="ext" title="Extensions">🧩</button><button class="nav" id="dlBtn" title="Downloads">⬇</button><button class="nav" id="theme" title="Light/dark theme">🌙</button><button class="nav" id="waveBtn" title="Wave AI">🌊</button><div id="incBadge">Incognito — nothing saved</div>
+ <button class="nav" id="hist" title="History"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7 V12 L16 14"/></svg></button><button class="nav" id="inc" title="New incognito tab (Ctrl+Shift+N)">🕶</button><button class="nav" id="sync" title="Sync / export">⇅</button><button class="nav" id="ext" title="Extensions">🧩</button><button class="nav" id="dlBtn" title="Downloads">⬇</button><button class="nav" id="vaultBtn" title="Velo Vault">🔐</button><button class="nav" id="settingsBtn" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg></button><button class="nav" id="waveBtn" title="Wave AI">🌊</button><div id="incBadge">Incognito — nothing saved</div>
 </div>
-<div class="panel" id="panel"></div><div id="toast"></div>
+<div class="panel" id="panel"></div><div id="vaultPrompt"></div><div id="toast"></div>
 <div id="wavePanel"><h3 style="margin:2px 0 8px">🌊 Wave AI <small style="opacity:.6">via Echo</small></h3>
 <div id="waveAuth"></div><div id="waveMsgs"></div>
 <textarea id="waveInput" rows="2" placeholder="Ask Wave…"></textarea>
@@ -149,10 +159,60 @@ function showExtensions(force){
   },force);
 }
 function showSync(force){
-  openPanel('Sync','<p style="font-size:12px;opacity:.75">Echo-account sync needs a Velo sync endpoint on the Echo server (not built yet — proposal in README). Until then, export/import moves bookmarks, history and settings between PCs. Passwords are never stored by Velo.</p><button id="exp" class="pbtn">Export data</button> <button id="imp" class="pbtn">Import data</button>',p=>{
+  openPanel('Sync','<p style="font-size:12px;opacity:.75">Account sync uses your Echo account. Your Vault + bookmarks/history are encrypted on this device with your Vault master password BEFORE upload — Echo only stores an unreadable blob. Export/import still works offline.</p><button id="syncPush" class="pbtn">⬆ Push to Echo account</button><button id="syncPull" class="pbtn">⬇ Pull from Echo account</button><button id="exp" class="pbtn">Export data (file)</button> <button id="imp" class="pbtn">Import data (file)</button>',p=>{
     $('exp').onclick=async()=>{const r=await velo.exportData();toast(r&&r.ok?'Exported':'Export cancelled');};
     $('imp').onclick=async()=>{const r=await velo.importData();toast(r&&r.ok?'Imported':'Import cancelled/failed');};
+    $('syncPush').onclick=async()=>{const r=await velo.syncPush();toast(r.ok?'Synced to Echo ✓ v'+r.version:(r.error||'Sync failed'));};
+    $('syncPull').onclick=async()=>{const r=await velo.syncPull();toast(r.ok?(r.note||'Pulled from Echo ✓'):(r.error||'Sync failed'));if(r.ok)showVault(true);};
   },force);
+}
+
+async function showVault(force){
+  const st=S.vault||{exists:false,unlocked:false};
+  if(!st.exists){
+    openPanel('Velo Vault','<p style="font-size:12px;opacity:.8">Your passwords. Your vault. Your control.<br>Encrypted on this device with a master password. If you forget it, nobody can recover the vault — not even us.</p><input id="vPw" type="password" placeholder="Create master password (8+)"><input id="vPw2" type="password" placeholder="Repeat master password"><button id="vCreate" class="pbtn">Create Vault</button>',p=>{
+      $('vCreate').onclick=async()=>{if($('vPw').value!==$('vPw2').value){toast('Passwords do not match');return;}
+        const r=await velo.vaultCreate($('vPw').value);toast(r.ok?'Vault created 🔐':r.error);if(r.ok)showVault(true);};
+    },force);return;
+  }
+  if(!st.unlocked){
+    openPanel('Velo Vault','<p style="font-size:12px;opacity:.8">Vault is locked.</p><input id="vPw" type="password" placeholder="Master password"><button id="vUnlock" class="pbtn">Unlock</button>',p=>{
+      const go=async()=>{const r=await velo.vaultUnlock($('vPw').value);toast(r.ok?'Vault unlocked':r.error);if(r.ok)showVault(true);};
+      $('vUnlock').onclick=go;$('vPw').addEventListener('keydown',e=>{if(e.key==='Enter')go();});$('vPw').focus();
+    },force);return;
+  }
+  const r=await velo.vaultList();const items=r.ok?r.entries:[];
+  const html=(items.length?items.map(e=>`<div class="item">${esc(e.site||e.url)}<small>${esc(e.username)} · ${esc(e.url)}</small><button data-fill="${e.id}">Fill on this site</button> <button data-reveal="${e.id}">Show</button> <button data-del="${e.id}">Delete</button></div>`).join(''):'<div class="item">No logins yet</div>')
+   +'<h3 style="margin-top:14px">Add login</h3><input id="nSite" placeholder="Site (e.g. GitHub)"><input id="nUrl" placeholder="https://…"><input id="nUser" placeholder="Username / email"><input id="nPass" type="text" placeholder="Password"><button id="nGen" class="pbtn">Generate strong password</button><button id="nAdd" class="pbtn">Save login</button>'
+   +'<button id="vSavePage" class="pbtn">Save login typed on current page</button>'
+   +'<button id="vPush" class="pbtn">⬆ Sync push (Echo account)</button><button id="vPull" class="pbtn">⬇ Sync pull (Echo account)</button>'
+   +'<button id="vLock" class="pbtn">Lock Vault</button>';
+  openPanel('Velo Vault',html,p=>{
+    p.querySelectorAll('[data-fill]').forEach(b=>b.onclick=async()=>{const x=await velo.vaultFill(b.dataset.fill);toast(x.ok?'Filled ✓':x.error);if(x.ok)closePanel();});
+    p.querySelectorAll('[data-reveal]').forEach(b=>b.onclick=async()=>{const x=await velo.vaultReveal(b.dataset.reveal);b.textContent=x.ok?x.password:'?';});
+    p.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await velo.vaultRemove(b.dataset.del);toast('Deleted');showVault(true);});
+    $('nGen').onclick=async()=>{const x=await velo.vaultGenerate();$('nPass').value=x.password;};
+    $('nAdd').onclick=async()=>{const x=await velo.vaultUpsert({site:$('nSite').value,url:$('nUrl').value,username:$('nUser').value,password:$('nPass').value});toast(x.ok?'Saved 🔐':x.error);if(x.ok)showVault(true);};
+    $('vSavePage').onclick=async()=>{const x=await velo.vaultSaveFromPage();toast(x.ok?'Saved login for '+x.site:x.error);if(x.ok)showVault(true);};
+    $('vPush').onclick=async()=>{const x=await velo.syncPush();toast(x.ok?'Synced ✓ v'+x.version:x.error);};
+    $('vPull').onclick=async()=>{const x=await velo.syncPull();toast(x.ok?(x.note||'Pulled ✓'):x.error);showVault(true);};
+    $('vLock').onclick=async()=>{await velo.vaultLock();toast('Vault locked');showVault(true);};
+  },force);
+}
+let promptDismissedFor='';
+function renderVaultPrompt(){
+  const el=$('vaultPrompt'),vp=S.vaultPrompt;
+  if(!vp||promptDismissedFor===vp.url){el.classList.remove('show');el.innerHTML='';return;}
+  let inner='';
+  if(!vp.exists) inner=`🔐 Save passwords with Velo Vault? <button id="vpOpen">Set up</button>`;
+  else if(vp.locked) inner=`🔐 Vault locked — unlock to autofill ${esc(vp.host)} <button id="vpOpen">Unlock</button>`;
+  else if(vp.matches&&vp.matches.length) inner=`🔐 Autofill ${esc(vp.matches[0].username||vp.host)}? <button id="vpFill">Fill</button>`;
+  else inner=`🔐 Save this login to Vault? <button id="vpSave">Save</button>`;
+  el.innerHTML=inner+'<button id="vpX">✕</button>';el.classList.add('show');
+  $('vpX').onclick=()=>{promptDismissedFor=vp.url;renderVaultPrompt();};
+  const o=$('vpOpen');if(o)o.onclick=()=>showVault();
+  const f=$('vpFill');if(f)f.onclick=async()=>{const x=await velo.vaultFill(vp.matches[0].id);toast(x.ok?'Filled ✓':x.error);promptDismissedFor=vp.url;renderVaultPrompt();};
+  const sv=$('vpSave');if(sv)sv.onclick=async()=>{const x=await velo.vaultSaveFromPage();toast(x.ok?'Saved 🔐':x.error);if(x.ok){promptDismissedFor=vp.url;renderVaultPrompt();}};
 }
 function showSettings(force){
   const html=`<div class="item">Velo ${esc(S.version||'')}<small>Search engine: DuckDuckGo</small></div>
@@ -161,7 +221,8 @@ function showSettings(force){
   <button id="setHist" class="pbtn">History</button>
   <button id="setDl" class="pbtn">Downloads</button>
   <button id="setExt" class="pbtn">Extensions</button>
-  <button id="setSync" class="pbtn">Sync / export</button>
+  <button id="setVault" class="pbtn">🔐 Velo Vault</button>
+  <button id="setSync" class="pbtn">Account sync (Echo)</button>
   <button id="setClear" class="pbtn">Clear history</button>`;
   openPanel('Settings',html,p=>{
     $('setTheme').onclick=async()=>{await velo.toggleTheme();showSettings(true);};
@@ -170,6 +231,7 @@ function showSettings(force){
     $('setDl').onclick=()=>showDownloads(true);
     $('setExt').onclick=()=>showExtensions(true);
     $('setSync').onclick=()=>showSync(true);
+    $('setVault').onclick=()=>showVault(true);
     $('setClear').onclick=async()=>{await velo.clearHistory();toast('History cleared');};
   },force);
 }
@@ -201,8 +263,7 @@ function render(){
   const active=S.tabs.find(t=>t.id===S.activeId);
   document.body.classList.toggle('incognito',!!active?.incognito);
   document.body.classList.toggle('light',S.theme==='light');
-  $('theme').textContent=S.theme==='light'?'☀️':'🌙';
-  renderWaveAuth();
+  renderWaveAuth(); renderVaultPrompt();
   $('tabs').innerHTML=S.tabs.map(t=>`<div class="tab ${t.id===S.activeId?'active':''} ${t.incognito?'incognito':''} ${t.sleeping?'sleeping':''}" data-id="${t.id}">
     ${t.favicon?`<img src="${esc(t.favicon)}">`:''}<span>${esc(t.loading?'Loading…':(t.sleeping?'💤 ':'')+(t.title||'New Tab'))}</span><b data-close="${t.id}" title="Close tab">✕</b></div>`).join('')
     +'<button id="new" title="New tab (Ctrl+T)">+</button>';
@@ -237,16 +298,14 @@ $('star').onclick=async()=>{
   else toast((r&&r.error)||'Cannot bookmark this page');
 };
 $('bm').onclick=()=>showBookmarks();
-$('sBm').onclick=()=>showBookmarks();
 $('hist').onclick=()=>showHistory();
-$('sHist').onclick=()=>showHistory();
 $('dlBtn').onclick=()=>showDownloads();
-$('sDl').onclick=()=>showDownloads();
 $('ext').onclick=()=>showExtensions();
 $('sync').onclick=()=>showSync();
-$('sSet').onclick=()=>showSettings();
+$('settingsBtn').onclick=()=>showSettings();
+$('vaultBtn').onclick=()=>showVault();
+$('sVault').onclick=()=>showVault();
 $('inc').onclick=()=>{closePanel();velo.newIncognito();toast('Incognito tab — nothing saved');};
-$('theme').onclick=async()=>{const t=await velo.toggleTheme();toast(t==='light'?'Light theme':'Dark theme');};
 let waveHist=[],waveChallenge=null;
 $('waveBtn').onclick=()=>{
   const w=$('wavePanel');

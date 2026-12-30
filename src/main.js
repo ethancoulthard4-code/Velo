@@ -6,6 +6,7 @@ app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('js-flags','--max-old-space-size=384');
 const path = require('path');
 const fs = require('fs');
+const { Vault, encryptPayload, decryptPayload, generatePassword } = require('./vault-core');
 
 const HOME = 'file://' + path.join(__dirname,'newtab.html').replace(/\\/g,'/');
 const SEARCH = 'https://duckduckgo.com/?q=';
@@ -13,6 +14,8 @@ let win, tabs = [], activeId = null, nextId = 1;
 const storeFile = () => path.join(app.getPath('userData'), 'velo-data.json');
 let store = { bookmarks: [], history: [], disabledExtensions: [], theme:'dark' };
 let downloads=[]; let waveCookie='', waveUser=null; let uiInset=0;
+let vault=null, vaultPrompt=null, syncVersion=0, syncAt=null, masterPw=null;
+const vaultFile=()=>path.join(app.getPath('userData'),'velo-vault.json');
 const SLEEP_MS=+process.env.VELO_SLEEP_MS||5*60*1000, MAX_LIVE=4;
 let extensions=[]; const extDir=()=>path.join(app.getPath('userData'),'extensions');
 function loadStore(){ try{ const d=JSON.parse(fs.readFileSync(storeFile(),'utf8')); store={bookmarks:[],history:[],disabledExtensions:[],theme:'dark',...d}; if(!Array.isArray(store.bookmarks))store.bookmarks=[]; if(!Array.isArray(store.history))store.history=[]; if(!Array.isArray(store.disabledExtensions))store.disabledExtensions=[]; }catch{} }
@@ -33,7 +36,7 @@ function sendState(){
   if(!win) return;
   win.webContents.send('state', {
     tabs: tabs.map(t=>({id:t.id,title:t.title||'New Tab',url:t.url||'',loading:t.loading,favicon:t.favicon||'',incognito:!!t.incognito,sleeping:!!t.sleeping,canGoBack:!!t.view&&t.view.webContents.canGoBack(),canGoForward:!!t.view&&t.view.webContents.canGoForward()})), extensions, version:app.getVersion(),
-    activeId, bookmarks: store.bookmarks, history: store.history.slice(0,50), downloads, theme:store.theme||'dark', waveUser
+    activeId, bookmarks: store.bookmarks, history: store.history.slice(0,50), downloads, theme:store.theme||'dark', waveUser, vault: vault?vault.status():{exists:false,unlocked:false}, vaultPrompt, syncVersion, syncAt
   });
 }
 function attachView(tab){
@@ -51,7 +54,7 @@ function attachView(tab){
     else if(input.alt&&input.key==='ArrowRight'){e.preventDefault();if(wc.canGoForward())wc.goForward();}
   });
   wc.on('did-start-loading',()=>{tab.loading=true;sendState();});
-  wc.on('did-stop-loading',()=>{tab.loading=false;tab.title=wc.getTitle()||tab.title;tab.url=wc.getURL();sendState();});
+  wc.on('did-stop-loading',()=>{tab.loading=false;tab.title=wc.getTitle()||tab.title;tab.url=wc.getURL();sendState();checkVaultPrompt(tab);});
   wc.on('page-title-updated',(_e,t)=>{tab.title=t;sendState();});
   wc.on('page-favicon-updated',(_e,f)=>{tab.favicon=f[0]||'';sendState();});
   const nav = ()=>{ tab.url=wc.getURL(); tab.title=wc.getTitle()||tab.title;
@@ -163,7 +166,7 @@ async function loadExtensions(){
   sendState();
 }
 app.whenReady().then(async ()=>{
-  loadStore(); await loadExtensions(); loadWaveSession();
+  loadStore(); vault=new Vault(vaultFile()); await loadExtensions(); loadWaveSession();
   for(const ses of [session.defaultSession, session.fromPartition('incognito')]) ses.on('will-download',(_e,item)=>{
     const dir=app.getPath('downloads'); let name=item.getFilename()||'download'; let dest=path.join(dir,name); let n=1;
     while(fs.existsSync(dest)){ const ext=path.extname(name); dest=path.join(dir,path.basename(name,ext)+' ('+(n++)+')'+ext); }
@@ -191,7 +194,7 @@ app.whenReady().then(async ()=>{
       const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       const ev=js=>win.webContents.executeJavaScript(js);
       const R=[]; const check=(name,ok,extra='')=>{R.push({name,ok:!!ok,extra:String(extra)});};
-      const click=async id=>{await ev(`document.getElementById('${id}').click()`);await sleep(180);};
+      const click=async id=>{await ev(`document.getElementById('${id}').click()`);await sleep(320);};
       const panelTitle=()=>ev(`document.getElementById('panel').classList.contains('open')?document.getElementById('panel').dataset.t:''`);
       const fullW=()=>win.getContentSize()[0]-50;
       try{
@@ -199,7 +202,7 @@ app.whenReady().then(async ()=>{
         check('initial tab',tabs.length===1,tabs.length);
         check('back disabled initially',await ev(`document.getElementById('back').disabled`));
         check('fwd disabled initially',await ev(`document.getElementById('fwd').disabled`));
-        for(const [id,title] of [['bm','Bookmarks'],['hist','History'],['dlBtn','Downloads'],['ext','Extensions'],['sync','Sync'],['sSet','Settings'],['sBm','Bookmarks'],['sHist','History'],['sDl','Downloads']]){
+        for(const [id,title] of [['bm','Bookmarks'],['hist','History'],['dlBtn','Downloads'],['ext','Extensions'],['sync','Sync'],['settingsBtn','Settings'],['vaultBtn','Velo Vault'],['sVault','Velo Vault']]){
           await click(id);
           check(id+' opens '+title,(await panelTitle())===title,await panelTitle());
           check(id+' panel shrinks page view',active().view.getBounds().width<=fullW()-350,active().view.getBounds().width+' vs '+fullW());
@@ -209,15 +212,23 @@ app.whenReady().then(async ()=>{
         check('page view restored',active().view.getBounds().width===fullW(),active().view.getBounds().width);
         await click('bm'); await click('panelX');
         check('panel X closes',(await panelTitle())==='');
-        await click('sSet'); await click('setTheme');
+        await click('settingsBtn'); await click('setTheme');
         check('settings theme switch',await ev(`document.body.classList.contains('light')`)===(store.theme==='light'),store.theme);
         await click('setBm'); check('settings->bookmarks',(await panelTitle())==='Bookmarks');
         await ev(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))`);await sleep(120);
         check('Esc closes panel',(await panelTitle())==='');
         await click('star');
         check('star on newtab explains',/Open a web page/.test(await ev(`document.getElementById('toast').textContent`)),await ev(`document.getElementById('toast').textContent`));
-        const themeBefore=store.theme; await click('theme');
-        check('theme button toggles',store.theme!==themeBefore,themeBefore+'->'+store.theme);
+        check('no duplicate sidebar bm/hist/dl',await ev(`!document.getElementById('sBm')&&!document.getElementById('sHist')&&!document.getElementById('sDl')&&!document.getElementById('theme')`));
+        // Vault end-to-end (isolated userData in test env)
+        check('vault create', (await ev(`velo.vaultCreate('test-master-pw-123')`)).ok);
+        check('vault add', (await ev(`velo.vaultUpsert({site:'Example',url:'http://127.0.0.1/',username:'ethan',password:'hunter2-secret'})`)).ok);
+        const vl=await ev(`velo.vaultList()`);
+        check('vault list hides password', vl.ok&&vl.entries.length===1&&!JSON.stringify(vl).includes('hunter2'));
+        await ev(`velo.vaultLock()`);
+        check('vault wrong pw rejected', !(await ev(`velo.vaultUnlock('wrong-password')`)).ok);
+        check('vault unlock', (await ev(`velo.vaultUnlock('test-master-pw-123')`)).ok);
+        check('vault file is ciphertext', !require('fs').readFileSync(vaultFile(),'utf8').includes('hunter2'));
         await click('waveBtn');
         check('wave panel opens',await ev(`document.getElementById('wavePanel').classList.contains('open')`));
         check('wave shrinks page view',active().view.getBounds().width<=fullW()-340,active().view.getBounds().width);
@@ -247,6 +258,11 @@ app.whenReady().then(async ()=>{
         await ev(`document.querySelector('[data-unbm]').click()`);await sleep(250);
         check('bookmark remove',!store.bookmarks.some(b=>b.url===active().url));
         await click('bm');
+        await ev(`velo.vaultUpsert({site:'Local',url:'${base}/one',username:'ethan',password:'hunter2-secret'})`);
+        await active().view.webContents.executeJavaScript(`document.body.innerHTML='<form><input name=username><input type=password></form>'`);
+        const vid=(await ev(`velo.vaultList()`)).entries.find(e=>e.site==='Local').id;
+        check('vault autofill', (await ev(`velo.vaultFill('${vid}')`)).ok);
+        check('autofill values', await active().view.webContents.executeJavaScript(`document.querySelector('[name=username]').value+'/'+document.querySelector('[type=password]').value`)==='ethan/hunter2-secret');
         await ev(`velo.go('${base}/two')`);await sleep(700);
         check('back enabled',await ev(`!document.getElementById('back').disabled`));
         await click('back');await sleep(500);
@@ -356,6 +372,104 @@ ipcMain.handle('theme:toggle',()=>{ store.theme=store.theme==='light'?'dark':'li
 ipcMain.handle('dl:open',(_e,p)=>shell.openPath(p));
 ipcMain.handle('dl:show',(_e,p)=>shell.showItemInFolder(p));
 ipcMain.handle('dl:clear',()=>{downloads=downloads.filter(d=>d.state==='progressing');sendState();});
+
+// ---- Velo Vault (encrypted local) + Echo-account sync (client-side encrypted) ----
+async function checkVaultPrompt(tab){
+  try{
+    if(!vault||tab.incognito||tab.id!==activeId||!tab.view) return;
+    const url=tab.view.webContents.getURL();
+    if(!/^https?:/.test(url)) { if(vaultPrompt){vaultPrompt=null;sendState();} return; }
+    const hasPw=await tab.view.webContents.executeJavaScript(`!!document.querySelector('input[type=password]')`).catch(()=>false);
+    if(!hasPw){ if(vaultPrompt&&vaultPrompt.url===url){vaultPrompt=null;sendState();} return; }
+    const matches=vault.unlocked?vault.matchForUrl(url):[];
+    vaultPrompt={url,host:new URL(url).hostname,locked:!vault.unlocked,exists:vault.exists(),
+      matches:matches.map(e=>({id:e.id,site:e.site,username:e.username}))};
+    sendState();
+  }catch(e){}
+}
+ipcMain.handle('vault:status',()=>vault.status());
+ipcMain.handle('vault:create',(_e,pw)=>{const r=vault.create(pw);if(r.ok){masterPw=pw;sendState();checkVaultPrompt(active());}return r;});
+ipcMain.handle('vault:unlock',(_e,pw)=>{const r=vault.unlock(pw);if(r.ok){masterPw=pw;sendState();checkVaultPrompt(active());}return r;});
+ipcMain.handle('vault:lock',()=>{masterPw=null;vaultPrompt=null;const r=vault.lock();sendState();return r;});
+ipcMain.handle('vault:list',()=>vault.list());
+ipcMain.handle('vault:reveal',(_e,id)=>vault.reveal(id));
+ipcMain.handle('vault:upsert',(_e,entry)=>{const r=vault.upsert(entry);sendState();return r;});
+ipcMain.handle('vault:remove',(_e,id)=>{const r=vault.remove(id);sendState();return r;});
+ipcMain.handle('vault:generate',()=>({ok:true,password:generatePassword(20)}));
+ipcMain.handle('vault:fill',async(_e,id)=>{
+  const t=active(); if(!t||!t.view) return {ok:false,error:'No page'};
+  if(t.incognito) return {ok:false,error:'Vault autofill is off in incognito'};
+  const url=t.view.webContents.getURL();
+  const entry=vault.matchForUrl(url).find(e=>e.id===id);
+  if(!entry) return {ok:false,error:'No matching login for this site (vault locked?)'};
+  const ok=await t.view.webContents.executeJavaScript(`(()=>{const u=${JSON.stringify(entry.username)},p=${JSON.stringify(entry.password)};
+    const pw=document.querySelector('input[type=password]'); if(!pw) return false;
+    const form=pw.closest('form')||document;
+    const user=[...form.querySelectorAll('input')].find(i=>/user|email|login/i.test(i.name+' '+i.id+' '+i.autocomplete)||i.type==='email'||i.type==='text');
+    const set=(el,v)=>{if(!el)return;const s=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value')?.set;if(s)s.call(el,v);else el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
+    set(user,u); set(pw,p); pw.focus(); return true;})()`).catch(()=>false);
+  return ok?{ok:true}:{ok:false,error:'No password field on this page'};
+});
+ipcMain.handle('vault:saveFromPage',async()=>{
+  const t=active(); if(!t||!t.view) return {ok:false,error:'No page'};
+  if(t.incognito) return {ok:false,error:'Not saved in incognito'};
+  if(!vault.unlocked) return {ok:false,error:'Unlock Vault first'};
+  const url=t.view.webContents.getURL();
+  const cred=await t.view.webContents.executeJavaScript(`(()=>{const pw=document.querySelector('input[type=password]');if(!pw||!pw.value)return null;
+    const form=pw.closest('form')||document;
+    const user=[...form.querySelectorAll('input')].find(i=>/user|email|login/i.test(i.name+' '+i.id+' '+i.autocomplete)||i.type==='email'||i.type==='text');
+    return {username:user?user.value:'',password:pw.value};})()`).catch(()=>null);
+  if(!cred) return {ok:false,error:'Type your login on the page first, then save'};
+  const host=new URL(url).hostname;
+  const existing=vault.matchForUrl(url).find(e=>e.username===cred.username);
+  const r=vault.upsert({id:existing?.id,site:host,url,username:cred.username,password:cred.password});
+  sendState(); return r.ok?{ok:true,site:host}:r;
+});
+// Sync: payload (vault file + bookmarks/history/theme) encrypted client-side
+// with the master password BEFORE upload. Echo only stores an opaque blob.
+async function echoSyncReq(method,body){
+  const https=require('https');
+  return new Promise((resolve,reject)=>{
+    const data=body?JSON.stringify(body):null;
+    const req=https.request(ECHO+'/api/velo/sync',{method,headers:{'content-type':'application/json',cookie:waveCookie,...(data?{'content-length':Buffer.byteLength(data)}:{})}},res=>{
+      let d='';res.on('data',c=>d+=c);res.on('end',()=>{let j={};try{j=JSON.parse(d)}catch{} resolve({status:res.statusCode,json:j});});
+    }); req.on('error',reject); req.end(data||undefined);
+  });
+}
+ipcMain.handle('sync:push',async()=>{
+  if(!waveCookie) return {ok:false,error:'Sign in to Echo first (Wave panel)'};
+  if(!vault.unlocked||!masterPw) return {ok:false,error:'Unlock Vault first — sync is encrypted with your master password'};
+  try{
+    const payload={app:'velo-sync',v:1,exportedAt:new Date().toISOString(),
+      vault:vault.exportRaw(),bookmarks:store.bookmarks,history:store.history.slice(0,500),theme:store.theme};
+    const blob=encryptPayload(masterPw,payload);
+    const r=await echoSyncReq('PUT',{blob,baseVersion:syncVersion});
+    if(r.status===409) return {ok:false,conflict:true,error:'Sync changed on another device — pull first, then push',version:r.json.version};
+    if(r.status!==200) return {ok:false,error:r.json.error||('Sync failed ('+r.status+')')};
+    syncVersion=r.json.version; syncAt=new Date().toISOString(); sendState();
+    return {ok:true,version:syncVersion};
+  }catch(e){ return {ok:false,error:'Network error'}; }
+});
+ipcMain.handle('sync:pull',async()=>{
+  if(!waveCookie) return {ok:false,error:'Sign in to Echo first (Wave panel)'};
+  if(!masterPw) return {ok:false,error:'Unlock Vault first — sync is encrypted with your master password'};
+  try{
+    const r=await echoSyncReq('GET');
+    if(r.status!==200) return {ok:false,error:r.json.error||('Sync failed ('+r.status+')')};
+    if(!r.json.blob){ syncVersion=r.json.version||0; return {ok:false,error:'Nothing synced yet — push from this device first'}; }
+    let payload;
+    try{ payload=decryptPayload(masterPw,r.json.blob); }
+    catch(e){ return {ok:false,error:'Could not decrypt sync — same master password as the other device?'}; }
+    if(payload.vault) vault.importRaw(payload.vault);
+    if(Array.isArray(payload.bookmarks)) store.bookmarks=payload.bookmarks;
+    if(Array.isArray(payload.history)) store.history=payload.history;
+    if(payload.theme) store.theme=payload.theme;
+    saveStore(); syncVersion=r.json.version||0; syncAt=new Date().toISOString();
+    masterPw=null; vaultPrompt=null; sendState();
+    return {ok:true,version:syncVersion,note:'Vault replaced and locked — unlock with your master password'};
+  }catch(e){ return {ok:false,error:'Network error'}; }
+});
+
 // Wave AI via Echo API — sign-in required, session cookie encrypted at rest, no keys embedded
 const ECHO='https://echochatuk.pages.dev';
 function waveFile(){return path.join(app.getPath('userData'),'velo-wave.bin');}
