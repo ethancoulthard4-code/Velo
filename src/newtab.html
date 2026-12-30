@@ -55,16 +55,19 @@ Spotify:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#1db954"/
 Gmail:'<svg viewBox="0 0 48 48"><rect x="5" y="11" width="38" height="27" rx="4" fill="#fff"/><path d="M5 14 L24 29 L43 14" fill="none" stroke="#d93025" stroke-width="4"/><path d="M5 38 V15 L14 22 V38Z" fill="#4285f4"/><path d="M43 38 V15 L34 22 V38Z" fill="#34a853"/></svg>'};
 const DEFAULTS=[['Echo','https://echochatuk.pages.dev'],['YouTube','https://www.youtube.com'],['GitHub','https://github.com'],['Reddit','https://www.reddit.com'],['Spotify','https://open.spotify.com'],['Gmail','https://mail.google.com']];
 let shortcuts; try{shortcuts=JSON.parse(localStorage.getItem('velo-shortcuts'))||DEFAULTS}catch{shortcuts=DEFAULTS}
-function renderTiles(){tiles.innerHTML=shortcuts.map(([n,u],i)=>{let host='';try{host=new URL(u).hostname}catch(e){} const fb=ICONS[n]||`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#18c98b"/><text x="24" y="31" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${(n[0]||'?')}</text></svg>`; return `<a class="tile" href="${u}"><img src="https://www.google.com/s2/favicons?domain=${host}&sz=128" alt="" data-fb="${i}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none">${fb}</span>${n}<span class="x" data-i="${i}">✕</span></a>`}).join('');
-document.querySelectorAll('.tile .x').forEach(x=>x.onclick=e=>{e.preventDefault();shortcuts.splice(+x.dataset.i,1);save();renderTiles();});}
-document.querySelectorAll('.tile .x').forEach(x=>x.onclick=e=>{e.preventDefault();shortcuts.splice(+x.dataset.i,1);save();renderTiles();});}
+if(!Array.isArray(shortcuts)||!shortcuts.every(s=>Array.isArray(s)&&s[0]&&/^https?:\/\//.test(s[1]||'')))shortcuts=DEFAULTS;
+const esc=s=>String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderTiles(){tiles.innerHTML=shortcuts.map(([n,u],i)=>{let host='';try{host=new URL(u).hostname}catch(e){} const fb=ICONS[n]||`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#18c98b"/><text x="24" y="31" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${esc(n[0]||'?')}</text></svg>`; return `<a class="tile" href="${esc(u)}" title="${esc(n)}"><img src="https://www.google.com/s2/favicons?domain=${host}&sz=128" alt="" data-fb="${i}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none">${fb}</span>${esc(n)}<span class="x" title="Remove" data-i="${i}">✕</span></a>`}).join('');
+document.querySelectorAll('.tile .x').forEach(x=>x.onclick=e=>{e.preventDefault();e.stopPropagation();shortcuts.splice(+x.dataset.i,1);save();renderTiles();});}
 function save(){localStorage.setItem('velo-shortcuts',JSON.stringify(shortcuts))}
 renderTiles();
 document.body.dataset.wall=localStorage.getItem('velo-wall')||'alpine';
 function markWalls(){document.querySelectorAll('.walls button').forEach(b=>b.classList.toggle('sel',b.dataset.w===document.body.dataset.wall))}markWalls();
 document.querySelectorAll('.walls button').forEach(b=>b.onclick=()=>{document.body.dataset.wall=b.dataset.w;localStorage.setItem('velo-wall',b.dataset.w);markWalls();});
 customise.onclick=()=>panel.classList.toggle('open');
-sAdd.onclick=()=>{const n=sName.value.trim(),u=sUrl.value.trim();if(!n||!u)return;shortcuts.push([n,/^https?:\/\//.test(u)?u:'https://'+u]);save();renderTiles();sName.value=sUrl.value='';};
+sAdd.onclick=()=>{const n=sName.value.trim(),u=sUrl.value.trim();if(!n||!u){sAdd.textContent='Name + address needed';setTimeout(()=>sAdd.textContent='Add shortcut',1600);return;}shortcuts.push([n,/^https?:\/\//.test(u)?u:'https://'+u]);save();renderTiles();sName.value=sUrl.value='';};
+[sName,sUrl].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')sAdd.click();}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.classList.remove('open');});
 function tick(){const d=new Date();time.textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});date.textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});}tick();setInterval(tick,1000);
 search.onsubmit=e=>{e.preventDefault();const v=q.value.trim();if(v)location.href=/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v)&&!v.includes(' ')?'https://'+v:'https://duckduckgo.com/?q='+encodeURIComponent(v);};
 </script></body></html>

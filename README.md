@@ -42,3 +42,9 @@ Load unpacked only. Electron MV3 is partial: many MV2 content-script extensions 
 - Light/dark theme toggle (🌙/☀️), persisted.
 - Wave AI sidebar (🌊): sign in with your Echo account (2FA supported), chat via Echo Wave API. No keys embedded; session cookie encrypted at rest.
 - All toolbar icons visible with tooltips.
+
+## v1.6.0 — button audit
+- Root cause of "half the buttons don't work": panels (bookmarks/history/downloads/extensions/sync/settings/Wave) opened *behind* the native BrowserView, so they were invisible and unclickable. Panels now shrink the page view.
+- New-tab script had a syntax error killing tiles, clock, search and customise — fixed.
+- Every toolbar/sidebar button audited: panels toggle shut, ✕/Esc close, toast feedback, back/forward disable when unavailable, reload becomes stop while loading, star explains itself on new-tab/incognito, bookmark remove in panel, real Settings panel, Wave logout/send states fixed, Ctrl+T/W/L/R + Alt+arrows work while a page is focused.
+- Headless click test: `VELO_BUTTON_TEST=1 npm run test:buttons` — 65/65 checks.

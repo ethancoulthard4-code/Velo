@@ -25,5 +25,7 @@ contextBridge.exposeInMainWorld('velo', {
   waveLogin: d => ipcRenderer.invoke('wave:login', d),
   waveLogout: () => ipcRenderer.invoke('wave:logout'),
   waveChat: d => ipcRenderer.invoke('wave:chat', d),
-  onState: cb => ipcRenderer.on('state', (_e, s) => cb(s))
+  setInset: r => ipcRenderer.invoke('ui:inset', r),
+  onState: cb => ipcRenderer.on('state', (_e, s) => cb(s)),
+  onFocusAddr: cb => ipcRenderer.on('focus-addr', () => cb())
 });

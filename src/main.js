@@ -12,26 +12,27 @@ const SEARCH = 'https://duckduckgo.com/?q=';
 let win, tabs = [], activeId = null, nextId = 1;
 const storeFile = () => path.join(app.getPath('userData'), 'velo-data.json');
 let store = { bookmarks: [], history: [], disabledExtensions: [], theme:'dark' };
-let downloads=[]; let waveCookie='', waveUser=null;
+let downloads=[]; let waveCookie='', waveUser=null; let uiInset=0;
 const SLEEP_MS=+process.env.VELO_SLEEP_MS||5*60*1000, MAX_LIVE=4;
 let extensions=[]; const extDir=()=>path.join(app.getPath('userData'),'extensions');
-function loadStore(){ try{ store = JSON.parse(fs.readFileSync(storeFile(),'utf8')); }catch{} }
+function loadStore(){ try{ const d=JSON.parse(fs.readFileSync(storeFile(),'utf8')); store={bookmarks:[],history:[],disabledExtensions:[],theme:'dark',...d}; if(!Array.isArray(store.bookmarks))store.bookmarks=[]; if(!Array.isArray(store.history))store.history=[]; if(!Array.isArray(store.disabledExtensions))store.disabledExtensions=[]; }catch{} }
 function saveStore(){ try{ fs.writeFileSync(storeFile(), JSON.stringify(store)); }catch{} }
 
 function normalize(input){
   input = (input||'').trim(); if(!input) return HOME;
-  if(/^(https?|file):\/\//i.test(input)) return input;
+  if(/^(https?|file):\/\//i.test(input)||/^(data|about):/i.test(input)) return input;
   if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(input) && !input.includes(' ')) return 'https://'+input;
   return SEARCH + encodeURIComponent(input);
 }
 function bounds(){
   const [w,h] = win.getContentSize();
-  return { x:50, y:92, width:w-50, height:h-92 };
+  return { x:50, y:92, width:Math.max(200,w-50-uiInset), height:Math.max(100,h-92) };
 }
+function applyBounds(){ const t=active(); if(t&&t.view) t.view.setBounds(bounds()); }
 function sendState(){
   if(!win) return;
   win.webContents.send('state', {
-    tabs: tabs.map(t=>({id:t.id,title:t.title||'New Tab',url:t.url||'',loading:t.loading,favicon:t.favicon||'',incognito:!!t.incognito,sleeping:!!t.sleeping})), extensions,
+    tabs: tabs.map(t=>({id:t.id,title:t.title||'New Tab',url:t.url||'',loading:t.loading,favicon:t.favicon||'',incognito:!!t.incognito,sleeping:!!t.sleeping,canGoBack:!!t.view&&t.view.webContents.canGoBack(),canGoForward:!!t.view&&t.view.webContents.canGoForward()})), extensions, version:app.getVersion(),
     activeId, bookmarks: store.bookmarks, history: store.history.slice(0,50), downloads, theme:store.theme||'dark', waveUser
   });
 }
@@ -40,6 +41,15 @@ function attachView(tab){
   tab.view=view; tab.sleeping=false;
   const wc = view.webContents;
   wc.setWindowOpenHandler(({url})=>{ createTab(url,tab.incognito); return {action:'deny'}; });
+  wc.on('before-input-event',(e,input)=>{ if(input.type!=='keyDown')return; const k=(input.key||'').toLowerCase();
+    if(input.control&&input.shift&&k==='n'){e.preventDefault();createTab(null,true);}
+    else if(input.control&&k==='t'){e.preventDefault();createTab();}
+    else if(input.control&&k==='w'){e.preventDefault();closeTab(tab.id);}
+    else if(input.control&&k==='l'){e.preventDefault();win.webContents.focus();win.webContents.send('focus-addr');}
+    else if(input.control&&k==='r'||input.key==='F5'){e.preventDefault();wc.reload();}
+    else if(input.alt&&input.key==='ArrowLeft'){e.preventDefault();if(wc.canGoBack())wc.goBack();}
+    else if(input.alt&&input.key==='ArrowRight'){e.preventDefault();if(wc.canGoForward())wc.goForward();}
+  });
   wc.on('did-start-loading',()=>{tab.loading=true;sendState();});
   wc.on('did-stop-loading',()=>{tab.loading=false;tab.title=wc.getTitle()||tab.title;tab.url=wc.getURL();sendState();});
   wc.on('page-title-updated',(_e,t)=>{tab.title=t;sendState();});
@@ -73,7 +83,7 @@ function activate(id){
   const t=tabs.find(x=>x.id===id); if(!t) return;
   t.lastUsed=Date.now();
   if(!t.view) attachView(t);
-  win.setBrowserView(t.view); t.view.setBounds(bounds());
+  if(win){ win.setBrowserView(t.view); t.view.setBounds(bounds()); }
   enforceLiveLimit(); sendState();
 }
 function closeTab(id){
@@ -163,19 +173,115 @@ app.whenReady().then(async ()=>{
     item.on('updated',(_e,st)=>{d.received=item.getReceivedBytes();d.total=item.getTotalBytes();d.state=st;sendState();});
     item.once('done',(_e,st)=>{d.received=item.getReceivedBytes();d.state=st;sendState();});
   });
-  session.defaultSession.setPermissionRequestHandler((_wc,_p,cb)=>cb(false));
+  for(const ses of [session.defaultSession, session.fromPartition('incognito')]) ses.setPermissionRequestHandler((_wc,_p,cb)=>cb(false));
   win = new BrowserWindow({ width:1280, height:820, minWidth:720, minHeight:480,
     backgroundColor:'#07131a', title:'Velo',
     icon: path.join(__dirname,'..','assets','icon.png'),
     webPreferences:{ preload:path.join(__dirname,'preload.js'), contextIsolation:true, nodeIntegration:false } });
   win.setMenuBarVisibility(false);
   win.loadFile(path.join(__dirname,'index.html'));
-  win.on('resize',()=>{ const t=active(); if(t) t.view.setBounds(bounds()); });
+  win.on('resize',applyBounds);
   win.webContents.once('did-finish-load',()=>{ createTab(); setTimeout(setupUpdater,1500);
     if(process.env.VELO_BENCH){ const heavy='data:text/html,<script>window.a=[];for(let i=0;i<40;i++)a.push(new Array(250000).fill(i));document.title="heavy"</script>heavy';
       for(let i=0;i<7;i++) createTab(heavy);
       setTimeout(()=>{ const m=app.getAppMetrics(); const kb=m.reduce((a,x)=>a+(x.memory?.workingSetSize||0),0);
         console.log('VELO_BENCH '+JSON.stringify({processes:m.length,rssMB:Math.round(kb/1024),types:m.map(x=>x.type),tabs:tabs.length,live:tabs.filter(t=>t.view).length,sleeping:tabs.filter(t=>t.sleeping).length})); app.quit(); },9000); }
+
+    if(process.env.VELO_BUTTON_TEST){ (async()=>{
+      const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+      const ev=js=>win.webContents.executeJavaScript(js);
+      const R=[]; const check=(name,ok,extra='')=>{R.push({name,ok:!!ok,extra:String(extra)});};
+      const click=async id=>{await ev(`document.getElementById('${id}').click()`);await sleep(180);};
+      const panelTitle=()=>ev(`document.getElementById('panel').classList.contains('open')?document.getElementById('panel').dataset.t:''`);
+      const fullW=()=>win.getContentSize()[0]-50;
+      try{
+        await sleep(1700); // splash
+        check('initial tab',tabs.length===1,tabs.length);
+        check('back disabled initially',await ev(`document.getElementById('back').disabled`));
+        check('fwd disabled initially',await ev(`document.getElementById('fwd').disabled`));
+        for(const [id,title] of [['bm','Bookmarks'],['hist','History'],['dlBtn','Downloads'],['ext','Extensions'],['sync','Sync'],['sSet','Settings'],['sBm','Bookmarks'],['sHist','History'],['sDl','Downloads']]){
+          await click(id);
+          check(id+' opens '+title,(await panelTitle())===title,await panelTitle());
+          check(id+' panel shrinks page view',active().view.getBounds().width<=fullW()-350,active().view.getBounds().width+' vs '+fullW());
+          await click(id); // toggle shut (settings/sidebar too)
+          check(id+' toggles shut',(await panelTitle())==='',await panelTitle());
+        }
+        check('page view restored',active().view.getBounds().width===fullW(),active().view.getBounds().width);
+        await click('bm'); await click('panelX');
+        check('panel X closes',(await panelTitle())==='');
+        await click('sSet'); await click('setTheme');
+        check('settings theme switch',await ev(`document.body.classList.contains('light')`)===(store.theme==='light'),store.theme);
+        await click('setBm'); check('settings->bookmarks',(await panelTitle())==='Bookmarks');
+        await ev(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))`);await sleep(120);
+        check('Esc closes panel',(await panelTitle())==='');
+        await click('star');
+        check('star on newtab explains',/Open a web page/.test(await ev(`document.getElementById('toast').textContent`)),await ev(`document.getElementById('toast').textContent`));
+        const themeBefore=store.theme; await click('theme');
+        check('theme button toggles',store.theme!==themeBefore,themeBefore+'->'+store.theme);
+        await click('waveBtn');
+        check('wave panel opens',await ev(`document.getElementById('wavePanel').classList.contains('open')`));
+        check('wave shrinks page view',active().view.getBounds().width<=fullW()-340,active().view.getBounds().width);
+        check('wave login form',await ev(`!!document.getElementById('wUser')&&!!document.getElementById('wLogin')`));
+        await ev(`document.getElementById('waveInput').value='hi'`); await click('waveSend');
+        check('wave send signed-out explains',/Sign in/.test(await ev(`document.getElementById('toast').textContent`)));
+        await click('waveBtn');
+        check('wave panel closes',!(await ev(`document.getElementById('wavePanel').classList.contains('open')`)));
+        const n0=tabs.length; await click('inc');
+        check('incognito tab',tabs.length===n0+1&&active().incognito,tabs.length);
+        check('incognito badge',await ev(`document.body.classList.contains('incognito')`));
+        await ev(`document.querySelector('[data-close="${activeId}"]').click()`);await sleep(200);
+        check('close incognito tab',tabs.length===n0,tabs.length);
+        await click('new'); check('new tab button',tabs.length===n0+1,tabs.length);
+        await ev(`document.querySelector('[data-close="${activeId}"]').click()`);await sleep(200);
+        check('close tab button',tabs.length===n0,tabs.length);
+        // navigate via address bar to a local page, bookmark it, back/forward
+        const srv=require('http').createServer((req,res)=>{res.setHeader('content-type','text/html');res.end(req.url==='/two'?'<title>PageTwo</title>two':'<title>PageOne</title>one');});
+        await new Promise(r=>srv.listen(0,'127.0.0.1',r)); const base='http://127.0.0.1:'+srv.address().port;
+        await ev(`(()=>{const a=document.getElementById('addr');a.focus();a.value='${base}/one';a.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));})()`);
+        await sleep(700);
+        check('address bar navigates',/PageOne/.test(active().title),active().title+' '+active().url);
+        await click('star');
+        check('star bookmarks page',store.bookmarks.some(b=>b.url===active().url),JSON.stringify(store.bookmarks).slice(0,80));
+        await click('bm');
+        check('bookmark listed',await ev(`document.getElementById('panel').textContent.includes('PageOne')`));
+        await ev(`document.querySelector('[data-unbm]').click()`);await sleep(250);
+        check('bookmark remove',!store.bookmarks.some(b=>b.url===active().url));
+        await click('bm');
+        await ev(`velo.go('${base}/two')`);await sleep(700);
+        check('back enabled',await ev(`!document.getElementById('back').disabled`));
+        await click('back');await sleep(500);
+        check('back works',/one|PageOne/.test(active().title+active().url),active().title);
+        await click('fwd');await sleep(500);
+        check('forward works',/two|PageTwo/.test(active().title+active().url),active().title);
+        await click('reload');await sleep(400); check('reload no crash',!!active().view);
+        await click('home');await sleep(800);
+        check('home goes newtab',/newtab\.html/.test(active().url),active().url);
+        await click('sHome');await sleep(400); check('sidebar home',/newtab\.html/.test(active().url));
+        // new-tab page itself (script must run: tiles/clock/customise)
+        const view=active().view.webContents;
+        const nt=await view.executeJavaScript(`({tiles:document.querySelectorAll('.tile').length,clock:document.getElementById('time').textContent,date:document.getElementById('date').textContent})`);
+        check('newtab tiles render',nt.tiles>=6,nt.tiles);
+        check('newtab clock runs',/\d/.test(nt.clock),nt.clock+' '+nt.date);
+        await view.executeJavaScript(`document.getElementById('customise').click()`);
+        check('newtab customise opens',await view.executeJavaScript(`document.getElementById('panel').classList.contains('open')`));
+        await view.executeJavaScript(`document.querySelector('[data-w="sunset"]').click()`);
+        check('newtab wallpaper switch',await view.executeJavaScript(`document.body.dataset.wall`)==='sunset');
+        await view.executeJavaScript(`document.querySelector('[data-w="alpine"]').click();document.getElementById('sName').value='TestSite';document.getElementById('sUrl').value='example.org';document.getElementById('sAdd').click()`);
+        check('newtab add shortcut',await view.executeJavaScript(`document.querySelectorAll('.tile').length`)===nt.tiles+1);
+        await view.executeJavaScript(`document.querySelectorAll('.tile .x')[document.querySelectorAll('.tile .x').length-1].click()`);
+        check('newtab remove shortcut',await view.executeJavaScript(`document.querySelectorAll('.tile').length`)===nt.tiles);
+        // keyboard shortcuts while page focused
+        const ntabs=tabs.length;
+        view.focus(); view.sendInputEvent({type:'keyDown',keyCode:'T',modifiers:['control']});await sleep(350);
+        check('Ctrl+T in page',tabs.length===ntabs+1,tabs.length);
+        active().view.webContents.focus();
+        active().view.webContents.sendInputEvent({type:'keyDown',keyCode:'L',modifiers:['control']});await sleep(250);
+        check('Ctrl+L focuses address',await ev(`document.activeElement.id`)==='addr',await ev(`document.activeElement.id`));
+      }catch(e){ check('harness completed',false,e.stack||e); }
+      const fails=R.filter(r=>!r.ok);
+      console.log('VELO_BUTTON_TEST '+JSON.stringify({total:R.length,passed:R.length-fails.length,fails,results:R},null,1));
+      app.exit(fails.length?1:0);
+    })(); }
     if(process.env.VELO_SCREENSHOT){ setTimeout(async()=>{ try{ const img=await win.capturePage(); fs.writeFileSync(process.env.VELO_SCREENSHOT,img.toPNG()); const v=active(); if(v){const vi=await v.view.webContents.capturePage(); fs.writeFileSync(process.env.VELO_SCREENSHOT+'.view.png',vi.toPNG());} }catch(e){console.error(e)} app.quit(); },3500); } });
 });
 app.on('window-all-closed',()=>app.quit());
@@ -184,16 +290,22 @@ ipcMain.handle('tab:new',(_e,url)=>createTab(url).id);
 ipcMain.handle('tab:activate',(_e,id)=>activate(id));
 ipcMain.handle('tab:close',(_e,id)=>closeTab(id));
 ipcMain.handle('nav:go',(_e,input)=>{ const t=active(); if(t){ if(!t.view)attachView(t); t.url=normalize(input); t.view.webContents.loadURL(t.url);} });
-ipcMain.handle('nav:back',()=>{ const wc=active()?.view.webContents; if(wc?.canGoBack()) wc.goBack(); });
-ipcMain.handle('nav:forward',()=>{ const wc=active()?.view.webContents; if(wc?.canGoForward()) wc.goForward(); });
-ipcMain.handle('nav:reload',()=>active()?.view.webContents.reload());
-ipcMain.handle('nav:stop',()=>active()?.view.webContents.stop());
-ipcMain.handle('nav:home',()=>active()?.view.webContents.loadURL(HOME));
+function activeView(){ const t=active(); if(!t) return null; if(!t.view){ attachView(t); if(win){win.setBrowserView(t.view);t.view.setBounds(bounds());} } return t.view; }
+ipcMain.handle('nav:back',()=>{ const wc=active()?.view?.webContents; if(wc?.canGoBack()) wc.goBack(); sendState(); });
+ipcMain.handle('nav:forward',()=>{ const wc=active()?.view?.webContents; if(wc?.canGoForward()) wc.goForward(); sendState(); });
+ipcMain.handle('nav:reload',()=>activeView()?.webContents.reload());
+ipcMain.handle('nav:stop',()=>active()?.view?.webContents.stop());
+ipcMain.handle('nav:home',()=>{ const t=active(); if(!t) return createTab().id; t.url=HOME; activeView()?.webContents.loadURL(HOME); });
+ipcMain.handle('ui:inset',(_e,right)=>{ uiInset=Math.max(0,Math.min(720,+right||0)); applyBounds(); return uiInset; });
 ipcMain.handle('bookmark:toggle',()=>{
-  const t=active(); if(!t?.url||t.incognito) return;
+  const t=active();
+  if(!t||!t.url||/^(file|about|data):/.test(t.url)) return {ok:false,error:'Open a web page first, then bookmark it'};
+  if(t.incognito) return {ok:false,error:'Bookmarks are off in incognito'};
   const i=store.bookmarks.findIndex(b=>b.url===t.url);
-  if(i>=0) store.bookmarks.splice(i,1); else store.bookmarks.push({url:t.url,title:t.title});
-  saveStore(); sendState();
+  let bookmarked;
+  if(i>=0){ store.bookmarks.splice(i,1); bookmarked=false; }
+  else { store.bookmarks.push({url:t.url,title:t.title||t.url}); bookmarked=true; }
+  saveStore(); sendState(); return {ok:true,bookmarked};
 });
 ipcMain.handle('bookmark:remove',(_e,url)=>{ store.bookmarks=store.bookmarks.filter(b=>b.url!==url); saveStore(); sendState(); });
 ipcMain.handle('history:clear',()=>{ store.history=[]; saveStore(); sendState(); });
@@ -217,7 +329,7 @@ ipcMain.handle('ext:toggle',async(_e,dir)=>{
   await loadExtensions(); return {restartNeeded:true};
 });
 ipcMain.handle('ext:remove',async(_e,dir)=>{
-  try{ fs.rmSync(path.join(extDir(),dir),{recursive:true,force:true}); }catch(e){}
+  try{ const target=path.join(extDir(),path.basename(String(dir))); fs.rmSync(target,{recursive:true,force:true}); }catch(e){}
   store.disabledExtensions=store.disabledExtensions.filter(d=>d!==dir); saveStore();
   await loadExtensions(); return {restartNeeded:true};
 });
