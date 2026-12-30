@@ -86,24 +86,52 @@ function closeTab(id){
 }
 const active = ()=>tabs.find(t=>t.id===activeId);
 
+// Auto-update: electron-updater is primary (download + install in-app).
+// The GitHub API check is a last resort, only after electron-updater errors.
+let updaterStarted=false, fallbackDone=false;
+function cmpVer(a,b){ const pa=String(a).split('.').map(Number), pb=String(b).split('.').map(Number);
+  for(let i=0;i<3;i++){ if((pa[i]||0)!==(pb[i]||0)) return (pa[i]||0)-(pb[i]||0); } return 0; }
 function setupUpdater(){
-  if(!app.isPackaged) return;
-  try{
-    const { autoUpdater } = require('electron-updater');
-    autoUpdater.autoDownload = true;
-    autoUpdater.on('update-downloaded', ()=>{ try{ autoUpdater.quitAndInstall(); }catch(e){} });
-    autoUpdater.on('error', ()=>{ fallbackUpdateCheck(); });
-    autoUpdater.checkForUpdates().catch(()=>fallbackUpdateCheck());
-  }catch(e){ fallbackUpdateCheck(); }
+  if(!app.isPackaged || updaterStarted) return;
+  updaterStarted=true;
+  let autoUpdater;
+  try{ ({ autoUpdater } = require('electron-updater')); }
+  catch(e){ console.error('updater load failed',e); return fallbackUpdateCheck(); }
+  autoUpdater.autoDownload=false;           // ask first, then download
+  autoUpdater.autoInstallOnAppQuit=true;    // if they pick Later, installs on quit
+  autoUpdater.allowDowngrade=false;
+  autoUpdater.on('update-available', async info=>{
+    const r=await dialog.showMessageBox(win,{type:'info',title:'Velo update available',
+      message:`Velo ${info.version} is available`,detail:'Download it now? It installs when you restart Velo.',
+      buttons:['Download now','Later'],defaultId:0,cancelId:1});
+    if(r.response===0){ try{ await autoUpdater.downloadUpdate(); }catch(e){ fallbackUpdateCheck(); } }
+  });
+  autoUpdater.on('download-progress',p=>{ if(win) win.setProgressBar((p.percent||0)/100); });
+  autoUpdater.on('update-downloaded', async info=>{
+    if(win) win.setProgressBar(-1);
+    const r=await dialog.showMessageBox(win,{type:'info',title:'Velo update ready',
+      message:`Velo ${info.version} downloaded`,detail:'Restart Velo now to install it?',
+      buttons:['Restart and install','Later'],defaultId:0,cancelId:1});
+    if(r.response===0) autoUpdater.quitAndInstall(false,true);
+  });
+  autoUpdater.on('error',err=>{ console.error('autoUpdater error',err); if(win) win.setProgressBar(-1); fallbackUpdateCheck(); });
+  // checkForUpdates rejects on error too; the 'error' handler above owns fallback (once)
+  autoUpdater.checkForUpdates().catch(()=>{});
 }
-// Fallback: plain GitHub releases check, notify only (no fake install)
+// Fallback only: electron-updater failed, so just point at the release page.
 function fallbackUpdateCheck(){
+  if(fallbackDone) return; fallbackDone=true;
   try{
     const https=require('https');
     https.get({host:'api.github.com',path:'/repos/ethancoulthard4-code/Velo/releases/latest',headers:{'User-Agent':'Velo'}},res=>{
-      let d=''; res.on('data',c=>d+=c); res.on('end',()=>{
+      let d=''; res.on('data',c=>d+=c); res.on('end',async()=>{
         try{ const r=JSON.parse(d); const tag=(r.tag_name||'').replace(/^v/,'');
-          if(tag && tag!==app.getVersion() && win) win.webContents.executeJavaScript(`alert('Velo ${tag} is available on GitHub Releases')`).catch(()=>{});
+          if(tag && cmpVer(tag,app.getVersion())>0 && win){
+            const x=await dialog.showMessageBox(win,{type:'info',title:'Velo update available',
+              message:`Velo ${tag} is available`,detail:'Automatic update hit a problem. Download the installer from GitHub Releases?',
+              buttons:['Open GitHub Releases','Later'],defaultId:0,cancelId:1});
+            if(x.response===0) shell.openExternal('https://github.com/ethancoulthard4-code/Velo/releases/latest');
+          }
         }catch(e){}
       });
     }).on('error',()=>{});
@@ -135,7 +163,6 @@ app.whenReady().then(async ()=>{
     item.on('updated',(_e,st)=>{d.received=item.getReceivedBytes();d.total=item.getTotalBytes();d.state=st;sendState();});
     item.once('done',(_e,st)=>{d.received=item.getReceivedBytes();d.state=st;sendState();});
   });
-  setupUpdater();
   session.defaultSession.setPermissionRequestHandler((_wc,_p,cb)=>cb(false));
   win = new BrowserWindow({ width:1280, height:820, minWidth:720, minHeight:480,
     backgroundColor:'#07131a', title:'Velo',
@@ -144,7 +171,7 @@ app.whenReady().then(async ()=>{
   win.setMenuBarVisibility(false);
   win.loadFile(path.join(__dirname,'index.html'));
   win.on('resize',()=>{ const t=active(); if(t) t.view.setBounds(bounds()); });
-  win.webContents.once('did-finish-load',()=>{ createTab();
+  win.webContents.once('did-finish-load',()=>{ createTab(); setTimeout(setupUpdater,1500);
     if(process.env.VELO_BENCH){ const heavy='data:text/html,<script>window.a=[];for(let i=0;i<40;i++)a.push(new Array(250000).fill(i));document.title="heavy"</script>heavy';
       for(let i=0;i<7;i++) createTab(heavy);
       setTimeout(()=>{ const m=app.getAppMetrics(); const kb=m.reduce((a,x)=>a+(x.memory?.workingSetSize||0),0);
