@@ -35,3 +35,10 @@ Echo-account sync: add authenticated `/api/velo/sync` (GET/PUT, per-user D1 row,
 Unsigned builds trigger SmartScreen. Proper signing needs an OV/EV code-signing certificate (~£200-400/yr OV, EV more, identity checks; EV builds SmartScreen reputation faster). No fake signing is used.
 ## Extensions
 Load unpacked only. Electron MV3 is partial: many MV2 content-script extensions work; service-worker/background, Web Store install, and some chrome.* APIs may not. Disable/remove fully applies after restart (Electron cannot unload at runtime).
+
+## v1.5.0
+- RAM: inactive tabs sleep after 5 min (💤, click to wake/reload), max 4 live tabs, renderer processes capped at 4, unused Chromium features disabled. Bench (8 heavy tabs, Linux): 607MB → 570MB total working set, 7/8 tabs sleeping; shared pages are double-counted in that total, real saving grows with heavier pages.
+- Downloads actually download to your Downloads folder with progress panel (⬇), open/show-in-folder.
+- Light/dark theme toggle (🌙/☀️), persisted.
+- Wave AI sidebar (🌊): sign in with your Echo account (2FA supported), chat via Echo Wave API. No keys embedded; session cookie encrypted at rest.
+- All toolbar icons visible with tooltips.

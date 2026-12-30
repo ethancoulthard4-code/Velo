@@ -18,5 +18,12 @@ contextBridge.exposeInMainWorld('velo', {
   toggleBookmark: () => ipcRenderer.invoke('bookmark:toggle'),
   removeBookmark: url => ipcRenderer.invoke('bookmark:remove', url),
   clearHistory: () => ipcRenderer.invoke('history:clear'),
+  toggleTheme: () => ipcRenderer.invoke('theme:toggle'),
+  openDownload: p => ipcRenderer.invoke('dl:open', p),
+  showDownload: p => ipcRenderer.invoke('dl:show', p),
+  clearDownloads: () => ipcRenderer.invoke('dl:clear'),
+  waveLogin: d => ipcRenderer.invoke('wave:login', d),
+  waveLogout: () => ipcRenderer.invoke('wave:logout'),
+  waveChat: d => ipcRenderer.invoke('wave:chat', d),
   onState: cb => ipcRenderer.on('state', (_e, s) => cb(s))
 });

@@ -36,6 +36,19 @@ body.incognito{background:linear-gradient(120deg,#12081f,#24103d 55%,#160a2e)}
 #incBadge{display:none;background:#7c3aed;color:#fff;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700}
 body.incognito #incBadge{display:block}
 #splash{position:fixed;inset:0;z-index:99;background:radial-gradient(ellipse at 50% 30%,#0e4d4a,#07131a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s;cursor:pointer}#splash.gone{opacity:0;pointer-events:none}#splash .v{font-size:110px;font-weight:900;font-style:italic;line-height:1;background:linear-gradient(135deg,#54ffd2,#b6ff5e);-webkit-background-clip:text;background-clip:text;color:transparent;animation:vin 1s cubic-bezier(.2,.9,.3,1.2)}#splash .t{font-size:34px;font-weight:800;letter-spacing:6px;animation:vin 1.2s .15s both}#splash .a{width:280px;height:60px;background:linear-gradient(100deg,transparent,#3ee6c488,#b6ff5e66,transparent);filter:blur(18px);animation:aur 2.2s ease-in-out infinite alternate}@keyframes vin{from{opacity:0;transform:translateY(26px) scale(.85)}to{opacity:1;transform:none}}@keyframes aur{from{transform:translateX(-40px) skewX(-12deg);opacity:.5}to{transform:translateX(40px) skewX(12deg);opacity:1}}
+body.light{color:#10222a;background:linear-gradient(120deg,#eaf7f3,#d8f3ec 55%,#cfe9f7)}
+body.light #side{background:rgba(240,252,248,.97)} body.light #side button{color:#0b3b33}
+body.light .tab{background:rgba(255,255,255,.55);border-color:rgba(10,90,75,.2)} body.light .tab.active{background:rgba(62,230,196,.35)}
+body.light #bar{background:rgba(255,255,255,.55)} body.light button.nav{background:rgba(255,255,255,.7);color:#0b3b33;border-color:rgba(10,90,75,.25)}
+body.light #addr{background:#fff;color:#10222a} body.light .panel{background:rgba(248,255,252,.98);color:#10222a}
+.tab.sleeping{opacity:.55}
+#wavePanel{position:fixed;top:92px;right:0;bottom:0;width:340px;z-index:15;display:none;flex-direction:column;background:rgba(8,28,34,.97);border-left:1px solid rgba(140,255,220,.25);padding:12px}
+body.light #wavePanel{background:rgba(248,255,252,.98);color:#10222a}
+#wavePanel.open{display:flex} #waveMsgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.wmsg{padding:9px 12px;border-radius:14px;font-size:13px;white-space:pre-wrap;max-width:92%}
+.wmsg.me{align-self:flex-end;background:rgba(62,230,196,.3)} .wmsg.wave{align-self:flex-start;background:rgba(255,255,255,.1)}
+body.light .wmsg.wave{background:rgba(10,90,75,.1)}
+#wavePanel input,#wavePanel textarea{width:100%;margin:4px 0;padding:9px;border-radius:10px;border:1px solid rgba(140,255,220,.3);background:rgba(0,0,0,.25);color:inherit}
 </style></head><body><div id="splash" title="Click to skip"><div class="a"></div><div class="v">V</div><div class="t">VELO</div></div><script>setTimeout(()=>document.getElementById('splash').classList.add('gone'),1400);document.getElementById('splash').onclick=e=>e.currentTarget.classList.add('gone');</script><aside id="side"><div class="v">V</div><button class="on" id="sHome" title="Home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3Z"/></svg></button><button id="sBm" title="Bookmarks"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3 H18 V21 L12 16 L6 21Z"/></svg></button><button id="sHist" title="History"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7 V12 L16 14"/></svg></button><button id="sDl" title="Downloads"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 V16 M6 11 L12 17 L18 11 M4 21 H20"/></svg></button><div class="sp"></div><button id="sSet" title="Settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg></button></aside>
 <div id="tabs"></div>
 <div id="bar">
@@ -46,18 +59,22 @@ body.incognito #incBadge{display:block}
  <button class="nav" id="home" title="Home (Echo)">⌂</button>
  <input id="addr" placeholder="Search or enter address" spellcheck="false">
  <button class="nav" id="star" title="Bookmark">☆</button>
- <button class="nav" id="bm" title="Bookmarks"></button>
- <button class="nav" id="hist" title="History"></button><button class="nav" id="inc" title="New incognito tab (Ctrl+Shift+N)">🕶</button><button class="nav" id="sync" title="Sync / export">⇅</button><button class="nav" id="ext" title="Extensions">🧩</button><div id="incBadge">Incognito — nothing saved</div>
+ <button class="nav" id="bm" title="Bookmarks"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3 H18 V21 L12 16 L6 21Z"/></svg></button>
+ <button class="nav" id="hist" title="History"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7 V12 L16 14"/></svg></button><button class="nav" id="inc" title="New incognito tab (Ctrl+Shift+N)">🕶</button><button class="nav" id="sync" title="Sync / export">⇅</button><button class="nav" id="ext" title="Extensions">🧩</button><button class="nav" id="dlBtn" title="Downloads">⬇</button><button class="nav" id="theme" title="Light/dark theme">🌙</button><button class="nav" id="waveBtn" title="Wave AI">🌊</button><div id="incBadge">Incognito — nothing saved</div>
 </div>
 <div class="panel" id="panel"></div>
+<div id="wavePanel"><h3 style="margin:2px 0 8px">🌊 Wave AI <small style="opacity:.6">via Echo</small></h3>
+<div id="waveAuth"></div><div id="waveMsgs"></div>
+<textarea id="waveInput" rows="2" placeholder="Ask Wave…"></textarea>
+<button id="waveSend" class="nav" style="width:auto;padding:0 14px">Send</button></div>
 <script>
 let S={tabs:[],bookmarks:[],history:[],extensions:[]};
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 velo.onState(s=>{S=s;render();});
 function render(){
- const active=S.tabs.find(t=>t.id===S.activeId); document.body.classList.toggle('incognito',!!active?.incognito);
- $('tabs').innerHTML=S.tabs.map(t=>`<div class="tab ${t.id===S.activeId?'active':''} ${t.incognito?'incognito':''}" data-id="${t.id}">
-   ${t.favicon?`<img src="${esc(t.favicon)}">`:''}<span>${esc(t.loading?'Loading…':t.title||'New Tab')}</span><b data-close="${t.id}">✕</b></div>`).join('')
+ const active=S.tabs.find(t=>t.id===S.activeId); document.body.classList.toggle('incognito',!!active?.incognito); document.body.classList.toggle('light',S.theme==='light'); $('theme').textContent=S.theme==='light'?'☀️':'🌙'; renderWaveAuth();
+ $('tabs').innerHTML=S.tabs.map(t=>`<div class="tab ${t.id===S.activeId?'active':''} ${t.incognito?'incognito':''} ${t.sleeping?'sleeping':''}" data-id="${t.id}">
+   ${t.favicon?`<img src="${esc(t.favicon)}">`:''}<span>${esc(t.loading?'Loading…':(t.sleeping?'💤 ':'')+(t.title||'New Tab'))}</span><b data-close="${t.id}">✕</b></div>`).join('')
    +'<button id="new" title="New tab (Ctrl+T)">+</button>';
  document.querySelectorAll('.tab').forEach(el=>el.onclick=e=>{
    if(e.target.dataset.close) velo.closeTab(+e.target.dataset.close); else velo.activate(+el.dataset.id);});
@@ -79,12 +96,34 @@ function panel(title,items,extra=''){
  p.querySelectorAll('.item[data-url]').forEach(el=>el.onclick=()=>{velo.go(el.dataset.url);p.classList.remove('open');});
  const c=$('clearH'); if(c)c.onclick=()=>{velo.clearHistory();p.classList.remove('open');};
 }
-$('sHome').onclick=()=>velo.home();$('sBm').onclick=()=>$('bm').click();$('sHist').onclick=()=>$('hist').click();$('sDl').onclick=()=>panel('Downloads',[]);$('sSet').onclick=()=>panel('Settings',[{title:'Search engine: DuckDuckGo',url:'https://duckduckgo.com'}]);
+$('sHome').onclick=()=>velo.home();$('sBm').onclick=()=>$('bm').click();$('sHist').onclick=()=>$('hist').click();$('sDl').onclick=()=>{const p=$('panel');p.dataset.t='Downloads';const dl=S.downloads||[];
+ p.innerHTML='<h3>Downloads</h3>'+(dl.length?dl.map(d=>`<div class="item">${esc(d.name)}<small>${d.state}${d.total?' · '+Math.round(100*(d.received||0)/d.total)+'%':''} · ${esc(d.path)}</small>${d.state==='completed'?`<button data-open="${esc(d.path)}">Open</button> <button data-show="${esc(d.path)}">Show in folder</button>`:''}</div>`).join(''):'<div class="item">No downloads yet</div>')+'<button id="clearDl" class="nav" style="width:auto;padding:0 12px;margin-top:8px">Clear finished</button>';
+ p.classList.add('open');p.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>velo.openDownload(b.dataset.open));
+ p.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>velo.showDownload(b.dataset.show));
+ $('clearDl').onclick=()=>{velo.clearDownloads();setTimeout(()=>$('sDl').click(),100);};};$('sSet').onclick=()=>panel('Settings',[{title:'Search engine: DuckDuckGo',url:'https://duckduckgo.com'}]);
 $('inc').onclick=()=>velo.newIncognito();
 $('ext').onclick=()=>{const p=$('panel');p.dataset.t='Extensions';p.innerHTML='<h3>Extensions</h3><p style="font-size:12px;opacity:.7">Load unpacked Chrome extensions. MV3 support is partial in Electron — service workers, some chrome.* APIs and Web Store installs may not work. Disable/remove fully applies after restart.</p>'+((S.extensions||[]).map(x=>`<div class="item">${esc(x.name)} <small>v${esc(x.version)} · MV${x.manifestVersion} · ${x.enabled?'enabled':'disabled'}</small><button data-tog="${esc(x.dir)}">${x.enabled?'Disable':'Enable'}</button> <button data-rem="${esc(x.dir)}">Remove</button></div>`).join('')||'<div class="item">No extensions yet</div>')+'<button id="loadExt" class="nav" style="width:auto;padding:0 12px;margin-top:8px">Load unpacked…</button>';p.classList.add('open');$('loadExt').onclick=async()=>{const r=await velo.loadExtension();if(r&&!r.ok&&r.error)alert(r.error);$('ext').click();};p.querySelectorAll('[data-tog]').forEach(b=>b.onclick=async()=>{await velo.toggleExtension(b.dataset.tog);alert('Restart Velo to fully apply');});p.querySelectorAll('[data-rem]').forEach(b=>b.onclick=async()=>{await velo.removeExtension(b.dataset.rem);alert('Removed. Restart Velo to fully unload');});};
 $('sync').onclick=()=>{const p=$('panel');p.dataset.t='Sync';p.innerHTML='<h3>Account sync</h3><p style="font-size:12px;opacity:.75">Echo-account sync needs a Velo sync endpoint on the Echo server (not built yet — proposal in README). Until then, export/import moves bookmarks, history and settings between PCs. Passwords are never stored by Velo.</p><button id="exp" class="nav" style="width:auto;padding:0 12px">Export data</button> <button id="imp" class="nav" style="width:auto;padding:0 12px">Import data</button>';p.classList.add('open');$('exp').onclick=()=>velo.exportData();$('imp').onclick=async()=>{const r=await velo.importData();alert(r.ok?'Imported':'Import cancelled/failed');};};
 $('bm').onclick=()=>panel('Bookmarks',S.bookmarks);
 $('hist').onclick=()=>panel('History',S.history,'<button id="clearH" class="nav" style="width:auto;padding:0 12px;margin-top:8px">Clear history</button>');
+$('theme').onclick=()=>velo.toggleTheme(); $('dlBtn').onclick=()=>$('sDl').click();
+let waveHist=[],waveChallenge=null;
+function renderWaveAuth(){const a=$('waveAuth');if(!a)return;
+ if(S.waveUser){a.innerHTML=`<div style="font-size:12px">Signed in as <b>${esc(S.waveUser)}</b> <button id="waveOut">Sign out</button></div>`;$('waveOut').onclick=()=>velo.waveLogout();}
+ else if(!a.dataset.done){a.dataset.done=1;a.innerHTML='<input id="wUser" placeholder="Echo username"><input id="wPass" type="password" placeholder="Echo password"><input id="wCode" placeholder="2FA code (if asked)" style="display:none"><button id="wLogin" class="nav" style="width:auto;padding:0 14px">Sign in to Echo</button><div id="wErr" style="font-size:12px;color:#ff9"></div>';
+  $('wLogin').onclick=async()=>{const r=await velo.waveLogin({username:$('wUser').value,password:$('wPass').value,code:$('wCode').value,challengeToken:waveChallenge});
+   if(r.twoFactor){waveChallenge=r.challengeToken;$('wCode').style.display='block';$('wErr').textContent='Enter your 2FA code, then Sign in again';}
+   else if(!r.ok)$('wErr').textContent=r.error||'Failed'; else {delete a.dataset.done;renderWaveAuth();}};}
+}
+$('waveBtn').onclick=()=>{$('wavePanel').classList.toggle('open');renderWaveAuth();};
+async function waveSend(){const inp=$('waveInput'),msg=inp.value.trim();if(!msg)return;inp.value='';
+ const box=$('waveMsgs');box.innerHTML+=`<div class="wmsg me">${esc(msg)}</div>`;box.scrollTop=box.scrollHeight;
+ const r=await velo.waveChat({message:msg,history:waveHist});
+ const reply=r.ok?r.reply:('⚠️ '+(r.error||'Wave error'));
+ box.innerHTML+=`<div class="wmsg wave">${esc(reply)}</div>`;box.scrollTop=box.scrollHeight;
+ if(r.ok){waveHist.push({role:'user',text:msg},{role:'wave',text:reply});waveHist=waveHist.slice(-12);}}
+$('waveSend').onclick=waveSend;
+$('waveInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();waveSend();}});
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='n')velo.newIncognito();
  else if(e.ctrlKey&&e.key.toLowerCase()==='t')velo.newTab();
