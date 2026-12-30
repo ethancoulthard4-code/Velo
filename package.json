@@ -1,0 +1,50 @@
+{
+  "author": "Ethan",
+  "build": {
+    "appId": "uk.velo.browser",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "oneClick": false
+    },
+    "productName": "Velo",
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "signAndEditExecutable": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ethancoulthard4-code",
+        "repo": "Velo",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "description": "Velo Browser \u2014 Browse at speed. A fast, glass-themed Chromium browser by Ethan.",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "MIT",
+  "main": "src/main.js",
+  "name": "velo-browser",
+  "scripts": {
+    "pack:win": "electron-builder --win zip",
+    "pack:win:installer": "electron-builder --win nsis",
+    "start": "electron .",
+    "release:win": "electron-builder --win nsis zip --publish always"
+  },
+  "version": "1.2.1",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

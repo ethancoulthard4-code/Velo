@@ -1,0 +1,30 @@
+# Velo Browser
+
+**Browse at speed.** A Windows Chromium browser (Electron) with Echo's glass theme: deep charcoal-teal, mint/turquoise, lime accents.
+
+## Run it (Windows)
+1. Download `Velo-1.0.0-win.zip`, extract it anywhere.
+2. Run `Velo.exe` inside the extracted folder. No installer needed (portable).
+3. Windows SmartScreen may warn because the app isn't code-signed: **More info → Run anyway**.
+
+## Features
+- Tabs (Ctrl+T new, Ctrl+W close), favicons, loading state
+- Address/search bar (Ctrl+L): type a site or search (DuckDuckGo)
+- Back / forward / reload (Ctrl+R) / home (opens Echo)
+- Bookmarks (☆ toggle, 🔖 list) and history (🕘 list, clear) — saved locally on your PC
+- New-window links open as tabs
+- Sandboxed web pages, no Node access for sites, permission requests denied by default
+
+## Honest limits
+- v1.0: no extensions, no sync/accounts, no password manager, no ad-blocker, no devtools shortcut, no private/incognito mode yet
+- Not code-signed (SmartScreen warning); icon is embedded in the app but the .exe file icon is Electron's default because signing/icon editing needs Windows tooling
+- Built and packaged on Linux; not yet tested on a real Windows PC — Ethan's test is the verdict
+- Electron/Chromium updates aren't automatic; new builds needed for security updates
+
+## Develop
+```
+npm install
+npm start            # run locally
+npm run pack:win     # build Windows zip (dist/)
+```
+Source: `src/main.js` (tabs/windows), `src/index.html` (glass UI), `src/preload.js` (safe bridge).
