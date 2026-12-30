@@ -1,0 +1,32 @@
+name: Release Velo (Windows)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Restore app icon
+        shell: pwsh
+        run: |
+          if (-not (Test-Path assets/icon.png)) {
+            [IO.File]::WriteAllBytes("assets/icon.png", [Convert]::FromBase64String((Get-Content assets/icon.png.b64 -Raw)))
+          }
+      - run: npm ci
+      - name: Build NSIS installer + zip and publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win nsis zip --publish always
