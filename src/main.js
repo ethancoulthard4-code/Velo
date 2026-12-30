@@ -382,7 +382,7 @@ ipcMain.handle('wave:login',async(_e,{username,password,code,challengeToken})=>{
 ipcMain.handle('wave:logout',()=>{waveCookie='';waveUser=null;saveWaveSession();sendState();return{ok:true};});
 ipcMain.handle('wave:chat',async(_e,{message,history})=>{
   if(!waveCookie) return {ok:false,error:'Sign in to Echo first'};
-  try{ const r=await echoReq('/api/wave/chat',{message,history:history||[]},waveCookie);
+  try{ const r=await echoReq('/api/wave/chat',{message,history:history||[],clientTime:new Date().toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/London'},waveCookie);
     if(r.status===401){waveCookie='';waveUser=null;saveWaveSession();sendState();return{ok:false,error:'Session expired — sign in again'};}
     if(r.status!==200) return {ok:false,error:r.json.error||'Wave error'};
     return {ok:true,reply:r.json.reply||'',mode:r.json.mode};
