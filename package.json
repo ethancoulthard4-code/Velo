@@ -13,7 +13,7 @@
     },
     "productName": "Velo",
     "win": {
-      "icon": "assets/icon.png",
+      "icon": "assets/icon.ico",
       "target": [
         "nsis",
         "zip"
@@ -43,7 +43,7 @@
     "start": "electron .",
     "release:win": "electron-builder --win nsis zip --publish always"
   },
-  "version": "1.2.1",
+  "version": "1.4.0",
   "dependencies": {
     "electron-updater": "^6.8.11"
   }

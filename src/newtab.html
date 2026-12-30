@@ -17,7 +17,7 @@ input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:18px}
 .tiles{display:flex;gap:16px;margin-top:36px;flex-wrap:wrap;justify-content:center;max-width:860px}
 .tile{position:relative;width:102px;height:102px;border-radius:20px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.38);backdrop-filter:blur(18px) saturate(1.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-decoration:none;font-size:15px;transition:.15s;box-shadow:inset 0 1px 0 #fff4}
 .tile:hover{transform:translateY(-3px);background:rgba(255,255,255,.2)}
-.tile svg{width:42px;height:42px}.tile .x{position:absolute;top:4px;right:8px;opacity:0;font-size:13px}.tile:hover .x{opacity:.8}
+.tile svg,.tile img{width:44px;height:44px;border-radius:10px}.tile .x{position:absolute;top:4px;right:8px;opacity:0;font-size:13px}.tile:hover .x{opacity:.8}
 #customise{position:absolute;right:22px;bottom:20px;z-index:4;width:44px;height:44px;border-radius:13px;border:1px solid #fff6;background:rgba(255,255,255,.12);backdrop-filter:blur(14px);color:#fff;cursor:pointer}
 #panel{position:absolute;right:22px;bottom:76px;z-index:5;width:300px;padding:16px;border-radius:18px;background:rgba(8,26,36,.88);border:1px solid #fff4;backdrop-filter:blur(20px);display:none}
 #panel.open{display:block}#panel h3{margin:0 0 10px;font-size:15px}
@@ -55,7 +55,8 @@ Spotify:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#1db954"/
 Gmail:'<svg viewBox="0 0 48 48"><rect x="5" y="11" width="38" height="27" rx="4" fill="#fff"/><path d="M5 14 L24 29 L43 14" fill="none" stroke="#d93025" stroke-width="4"/><path d="M5 38 V15 L14 22 V38Z" fill="#4285f4"/><path d="M43 38 V15 L34 22 V38Z" fill="#34a853"/></svg>'};
 const DEFAULTS=[['Echo','https://echochatuk.pages.dev'],['YouTube','https://www.youtube.com'],['GitHub','https://github.com'],['Reddit','https://www.reddit.com'],['Spotify','https://open.spotify.com'],['Gmail','https://mail.google.com']];
 let shortcuts; try{shortcuts=JSON.parse(localStorage.getItem('velo-shortcuts'))||DEFAULTS}catch{shortcuts=DEFAULTS}
-function renderTiles(){tiles.innerHTML=shortcuts.map(([n,u],i)=>`<a class="tile" href="${u}">${ICONS[n]||`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#18c98b"/><text x="24" y="31" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${n[0]||'?'}</text></svg>`}${n}<span class="x" data-i="${i}">✕</span></a>`).join('');
+function renderTiles(){tiles.innerHTML=shortcuts.map(([n,u],i)=>{let host='';try{host=new URL(u).hostname}catch(e){} const fb=ICONS[n]||`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#18c98b"/><text x="24" y="31" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${(n[0]||'?')}</text></svg>`; return `<a class="tile" href="${u}"><img src="https://www.google.com/s2/favicons?domain=${host}&sz=128" alt="" data-fb="${i}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none">${fb}</span>${n}<span class="x" data-i="${i}">✕</span></a>`}).join('');
+document.querySelectorAll('.tile .x').forEach(x=>x.onclick=e=>{e.preventDefault();shortcuts.splice(+x.dataset.i,1);save();renderTiles();});}
 document.querySelectorAll('.tile .x').forEach(x=>x.onclick=e=>{e.preventDefault();shortcuts.splice(+x.dataset.i,1);save();renderTiles();});}
 function save(){localStorage.setItem('velo-shortcuts',JSON.stringify(shortcuts))}
 renderTiles();

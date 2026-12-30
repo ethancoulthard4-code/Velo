@@ -28,3 +28,10 @@ npm start            # run locally
 npm run pack:win     # build Windows zip (dist/)
 ```
 Source: `src/main.js` (tabs/windows), `src/index.html` (glass UI), `src/preload.js` (safe bridge).
+
+## Sync proposal
+Echo-account sync: add authenticated `/api/velo/sync` (GET/PUT, per-user D1 row, bookmarks/history/settings JSON, version vector + updatedAt, E2E-encrypt client-side with account-derived key). Velo signs in via Echo web flow in a tab, stores only a scoped token in OS keychain. Not enabled until server endpoint exists. Export/import JSON works today.
+## Code signing
+Unsigned builds trigger SmartScreen. Proper signing needs an OV/EV code-signing certificate (~£200-400/yr OV, EV more, identity checks; EV builds SmartScreen reputation faster). No fake signing is used.
+## Extensions
+Load unpacked only. Electron MV3 is partial: many MV2 content-script extensions work; service-worker/background, Web Store install, and some chrome.* APIs may not. Disable/remove fully applies after restart (Electron cannot unload at runtime).
