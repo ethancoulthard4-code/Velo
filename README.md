@@ -53,3 +53,7 @@ Load unpacked only. Electron MV3 is partial: many MV2 content-script extensions 
 ## Velo Vault (1.7.0)
 
 Built-in password manager: master password → scrypt → AES-256-GCM, encrypted locally. Detects login forms and prompts to save/fill (never auto-submits, off in incognito). Echo account sync uploads only a client-side-encrypted blob. Also available as standalone Velo Vault app.
+
+## v1.7.2 — alive polish + Microsoft Rewards
+- New tab feels alive: drifting aurora ribbons, twinkling stars, subtle mouse parallax, staggered tile entrance, tile hover lift+glow, search focus glow, smooth panel/tab transitions. Transform/opacity only, pauses when hidden, respects prefers-reduced-motion.
+- Microsoft Rewards: sidebar medal button + Rewards tile open rewards.microsoft.com; Settings can switch search to Bing. Points are earned by Microsoft — sign in with your Microsoft account and use Bing searches. Velo cannot grant points itself, and no automated/farming searches are done (against Rewards terms).

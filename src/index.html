@@ -70,7 +70,21 @@ body.light #vaultPrompt{display:none;position:fixed;top:100px;left:50%;transform
 body.light #vaultPrompt{background:#fff;color:#0b3b33}
 .panel input{width:100%;margin:4px 0;padding:9px;border-radius:10px;border:1px solid rgba(140,255,220,.3);background:rgba(0,0,0,.25);color:inherit}
 #toast{background:#fff;color:#0b3b33}
-</style></head><body><div id="splash" title="Click to skip"><div class="a"></div><div class="v">V</div><div class="t">VELO</div></div><script>setTimeout(()=>document.getElementById('splash').classList.add('gone'),1400);document.getElementById('splash').onclick=e=>e.currentTarget.classList.add('gone');</script><aside id="side"><div class="v">V</div><button class="on" id="sHome" title="Home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3Z"/></svg></button><div class="sp"></div><button id="sVault" title="Velo Vault"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg></button></aside>
+
+/* 1.7.2 alive polish: transform/opacity only, cheap */
+.tab{transition:background .18s,transform .18s}.tab:hover{transform:translateY(-1px)}
+#new{transition:transform .18s,background .18s}#new:hover{transform:scale(1.12) rotate(90deg);background:rgba(140,255,220,.3)}
+button.nav{transition:background .15s,transform .15s,box-shadow .15s}button.nav:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(62,230,196,.25)}button.nav:active{transform:scale(.94)}
+#addr{transition:border-color .18s,box-shadow .18s}
+#side button{transition:background .18s,transform .18s}#side button:hover{transform:scale(1.1)}
+.panel.open{animation:panelIn .22s cubic-bezier(.2,.9,.3,1.15)}
+#wavePanel.open{animation:waveIn .25s cubic-bezier(.2,.9,.3,1)}
+@keyframes panelIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes waveIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.pbtn{transition:background .15s,transform .15s}.pbtn:hover{transform:translateX(2px)}
+.wmsg{animation:panelIn .2s ease both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="splash" title="Click to skip"><div class="a"></div><div class="v">V</div><div class="t">VELO</div></div><script>setTimeout(()=>document.getElementById('splash').classList.add('gone'),1400);document.getElementById('splash').onclick=e=>e.currentTarget.classList.add('gone');</script><aside id="side"><div class="v">V</div><button class="on" id="sHome" title="Home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3Z"/></svg></button><button id="sRewards" title="Microsoft Rewards"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/><path d="m12 6 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2L8.8 8.3 11 8Z" fill="currentColor" stroke="none"/></svg></button><div class="sp"></div><button id="sVault" title="Velo Vault"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg></button></aside>
 <div id="tabs"></div>
 <div id="bar">
  <div id="logo">Velo</div>
@@ -216,7 +230,11 @@ function renderVaultPrompt(){
   const sv=$('vpSave');if(sv)sv.onclick=async()=>{const x=await velo.vaultSaveFromPage();toast(x.ok?'Saved 🔐':x.error);if(x.ok){promptDismissedFor=vp.url;renderVaultPrompt();}};
 }
 function showSettings(force){
-  const html=`<div class="item">Velo ${esc(S.version||'')}<small>Search engine: DuckDuckGo</small></div>
+  const eng=S.searchEngine==='bing'?'Bing':'DuckDuckGo';
+  const html=`<div class="item">Velo ${esc(S.version||'')}<small>Search engine: ${eng}</small></div>
+  <button id="setSearch" class="pbtn">Search engine: ${eng} (tap to switch)</button>
+  <button id="setRewards" class="pbtn">🎁 Microsoft Rewards</button>
+  <p style="font-size:12px;opacity:.75;margin:6px 2px">Rewards points are earned by Microsoft, not Velo: sign in with your Microsoft account and use Bing searches to earn. Velo can't grant points itself.</p>
   <button id="setTheme" class="pbtn">Theme: ${S.theme==='light'?'Light':'Dark'} (tap to switch)</button>
   <button id="setBm" class="pbtn">Bookmarks (${(S.bookmarks||[]).length})</button>
   <button id="setHist" class="pbtn">History</button>
@@ -227,6 +245,8 @@ function showSettings(force){
   <button id="setClear" class="pbtn">Clear history</button>`;
   openPanel('Settings',html,p=>{
     $('setTheme').onclick=async()=>{await velo.toggleTheme();showSettings(true);};
+    $('setSearch').onclick=async()=>{const next=S.searchEngine==='bing'?'duckduckgo':'bing';await velo.setSearchEngine(next);try{localStorage.setItem('velo-search',next)}catch(e){} toast(next==='bing'?'Bing search on — sign in to Microsoft to earn Rewards':'DuckDuckGo search on');showSettings(true);};
+    $('setRewards').onclick=()=>{closePanel();velo.go('https://rewards.microsoft.com/');toast('Sign in with your Microsoft account — use Bing to earn points');};
     $('setBm').onclick=()=>showBookmarks(true);
     $('setHist').onclick=()=>showHistory(true);
     $('setDl').onclick=()=>showDownloads(true);
@@ -293,6 +313,7 @@ $('fwd').onclick=()=>velo.forward();
 $('reload').onclick=()=>{const a=S.tabs.find(t=>t.id===S.activeId);if(a?.loading)velo.stop();else velo.reload();};
 $('home').onclick=()=>velo.home();
 $('sHome').onclick=()=>{closePanel();velo.home();};
+$('sRewards').onclick=()=>{closePanel();velo.go('https://rewards.microsoft.com/');toast('Microsoft Rewards — sign in, then use Bing searches to earn');};
 $('star').onclick=async()=>{
   const r=await velo.toggleBookmark();
   if(r&&r.ok)toast(r.bookmarked?'Bookmarked ★':'Bookmark removed');

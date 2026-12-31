@@ -49,7 +49,7 @@
     "release:win": "electron-builder --win nsis zip --publish always",
     "test:buttons": "electron . --no-sandbox"
   },
-  "version": "1.7.1",
+  "version": "1.7.2",
   "dependencies": {
     "electron-updater": "^6.8.11"
   }

@@ -1,6 +1,6 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>New tab</title><style>
 *{box-sizing:border-box;font-family:Segoe UI,system-ui,sans-serif}body{margin:0;height:100vh;overflow:hidden;color:#fff;background:#04121f}
-.wall{position:absolute;inset:0;transition:background .4s}
+.wall{position:absolute;inset:-3%;transition:background .4s;transform:translate(calc(var(--px,0)*10px),calc(var(--py,0)*6px));will-change:transform}
 body[data-wall=alpine] .wall{background:radial-gradient(ellipse 90% 55% at 65% -10%,rgba(46,255,170,.55),transparent 60%),linear-gradient(180deg,#04121f,#07293a 45%,#0a3b46 65%,#06222e)}
 body[data-wall=aurora] .wall{background:radial-gradient(ellipse 80% 60% at 30% -10%,rgba(150,90,255,.55),transparent 60%),radial-gradient(ellipse 70% 50% at 80% 0%,rgba(46,255,200,.45),transparent 55%),linear-gradient(180deg,#0a0620,#12204a 55%,#07303a)}
 body[data-wall=sunset] .wall{background:radial-gradient(ellipse 80% 55% at 50% 110%,rgba(255,140,60,.65),transparent 60%),linear-gradient(180deg,#160a2e,#4a1540 50%,#8a2a3a)}
@@ -25,6 +25,31 @@ input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:18px}
 .walls button.sel{border-color:#54ffd2}
 #panel input{width:100%;height:38px;border-radius:10px;border:1px solid #fff4;background:#0006;padding:0 11px;margin-bottom:8px;font-size:14px}
 #panel .add{width:100%;height:38px;border:none;border-radius:10px;background:linear-gradient(90deg,#18c98b,#54ffd2);font-weight:700;cursor:pointer}
+
+/* 1.7.2 alive: aurora drift, twinkle, parallax, entrance — transform/opacity only */
+.wall:before{animation:auroraDrift 22s ease-in-out infinite alternate;will-change:transform,opacity}
+.wall:after{content:"";position:absolute;inset:-10% -20% auto;height:52%;background:linear-gradient(95deg,transparent 15%,rgba(120,90,255,.35) 42%,rgba(64,255,200,.28) 62%,transparent 90%);filter:blur(34px);transform:rotate(3deg);animation:auroraDrift2 28s ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes auroraDrift{from{transform:rotate(-4deg) translateX(-3%) scaleY(1);opacity:.75}to{transform:rotate(-1deg) translateX(3%) scaleY(1.18);opacity:1}}
+@keyframes auroraDrift2{from{transform:rotate(3deg) translateX(2%);opacity:.45}to{transform:rotate(0deg) translateX(-2%);opacity:.85}}
+.stars{animation:twinkle 4.5s ease-in-out infinite alternate;transform:translate(calc(var(--px,0)*-6px),calc(var(--py,0)*-4px))}
+@keyframes twinkle{from{opacity:.45}to{opacity:1}}
+svg.scene{transform:translate(calc(var(--px,0)*-4px),0);transition:transform .35s ease-out}
+main{transform:translate(calc(var(--px,0)*5px),calc(var(--py,0)*3px));transition:transform .35s ease-out}
+.logo{animation:riseIn .7s cubic-bezier(.2,.9,.3,1.15) both}
+form{animation:riseIn .7s .12s cubic-bezier(.2,.9,.3,1.15) both;transition:box-shadow .25s,border-color .25s,transform .25s}
+form:focus-within{border-color:#54ffd2;box-shadow:0 0 0 3px rgba(84,255,210,.35),0 14px 44px rgba(0,0,0,.45),0 0 34px rgba(84,255,210,.35);transform:scale(1.015)}
+#clock{animation:riseIn .8s .05s ease both}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.tile{animation:tileIn .55s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0)*70ms + 200ms);transition:transform .18s,background .18s,box-shadow .18s,border-color .18s}
+@keyframes tileIn{from{opacity:0;transform:translateY(22px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+.tile:hover{transform:translateY(-6px) scale(1.04);border-color:rgba(84,255,210,.8);box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 24px rgba(84,255,210,.35),inset 0 1px 0 #fff6}
+.tile:active{transform:translateY(-2px) scale(.98)}
+.tile:focus-visible{outline:2px solid #54ffd2;outline-offset:3px}
+#customise{transition:transform .2s,background .2s}#customise:hover{transform:rotate(20deg) scale(1.08);background:rgba(84,255,210,.25)}
+#panel{display:block;visibility:hidden;opacity:0;transform:translateY(10px) scale(.97);transform-origin:bottom right;transition:opacity .22s,transform .22s,visibility .22s}
+#panel.open{visibility:visible;opacity:1;transform:none}
+body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}main,svg.scene,.stars,.wall{transform:none!important}}
 </style></head><body data-wall="alpine"><div class="wall"></div><div class="stars"></div>
 <svg class="scene" viewBox="0 0 1600 720" preserveAspectRatio="none">
 <path d="M0 430 L220 240 L360 360 L560 170 L760 380 L950 210 L1150 390 L1330 250 L1600 430 L1600 720 L0 720Z" fill="#0d2f42"/>
@@ -52,15 +77,17 @@ YouTube:'<svg viewBox="0 0 48 48"><rect x="3" y="10" width="42" height="28" rx="
 GitHub:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#111"/><path d="M24 10a13 13 0 0 0-4 25c1 0 1.4-.4 1.4-1v-3.4c-5.6 1.2-6.8-2.7-6.8-2.7-.9-2.3-2.2-2.9-2.2-2.9-1.9-1.3.1-1.3.1-1.3 2 .1 3.1 2.1 3.1 2.1 1.8 3.1 4.8 2.2 6 1.7.2-1.3.7-2.2 1.3-2.7-4.5-.5-9.3-2.3-9.3-10 0-2.2.8-4 2.1-5.4-.2-.5-.9-2.6.2-5.4 0 0 1.7-.6 5.6 2.1a19 19 0 0 1 10 0c3.9-2.7 5.6-2.1 5.6-2.1 1.1 2.8.4 4.9.2 5.4 1.3 1.4 2.1 3.2 2.1 5.4 0 7.8-4.8 9.5-9.4 10 .7.6 1.4 1.9 1.4 3.8v5.6c0 .6.4 1 1.4 1A13 13 0 0 0 24 10Z" fill="#fff" transform="scale(.92) translate(2,2)"/></svg>',
 Reddit:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#ff4500"/><path d="M26.4 20.2Q29.4 12.4 35.2 11.6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="37" cy="11.5" r="3.1" fill="#fff"/><circle cx="12" cy="26" r="3.4" fill="#fff"/><circle cx="36" cy="26" r="3.4" fill="#fff"/><ellipse cx="24" cy="29" rx="13.8" ry="10" fill="#fff"/><circle cx="18.8" cy="28" r="2.2" fill="#ff4500"/><circle cx="29.2" cy="28" r="2.2" fill="#ff4500"/><path d="M18.6 32.8Q24 36 29.4 32.8" stroke="#ff4500" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>',
 Spotify:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#1ed760"/><g stroke="#000" fill="none" stroke-linecap="round"><path d="M11.8 19.2Q24 15 36.4 18.6" stroke-width="3.8"/><path d="M13.6 25.2Q24 21.8 34.8 24.7" stroke-width="3.3"/><path d="M15.4 30.8Q24 28.1 33.2 30.5" stroke-width="2.8"/></g></svg>',
+Rewards:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#0f6cbd"/><circle cx="24" cy="20" r="10" fill="none" stroke="#fff" stroke-width="3"/><path d="m24 14 1.8 3.8 4.2.6-3 3 .7 4.1-3.7-2-3.7 2 .7-4.1-3-3 4.2-.6Z" fill="#ffd94d"/><path d="M17 28 14 42l10-5 10 5-3-14" fill="#54ffd2"/></svg>',
 Gmail:'<svg viewBox="0 0 48 48"><defs><clipPath id="gmailClip"><rect x="4" y="11" width="40" height="27" rx="2.6"/></clipPath></defs><g clip-path="url(#gmailClip)"><rect x="4" y="11" width="40" height="27" fill="#fff"/><path d="M4 16.6 9.9 20.5V38H4Z" fill="#4285f4"/><path d="M44 16.6 38.1 20.5V38H44Z" fill="#34a853"/><path d="M4 11 24 24.8v5.6L9.9 20.5 4 16.6Z" fill="#ea4335"/><path d="M24 24.8 38.1 15.1v5.4L24 30.4Z" fill="#ea4335"/><path d="M38.1 15.1 44 11v5.6l-5.9 3.9Z" fill="#fbbc04"/></g></svg>'};
-const DEFAULTS=[['Echo','https://echochatuk.pages.dev'],['YouTube','https://www.youtube.com'],['GitHub','https://github.com'],['Reddit','https://www.reddit.com'],['Spotify','https://open.spotify.com'],['Gmail','https://mail.google.com']];
+const DEFAULTS=[['Echo','https://echochatuk.pages.dev'],['YouTube','https://www.youtube.com'],['GitHub','https://github.com'],['Reddit','https://www.reddit.com'],['Spotify','https://open.spotify.com'],['Gmail','https://mail.google.com'],['Rewards','https://rewards.microsoft.com']];
 let shortcuts; try{shortcuts=JSON.parse(localStorage.getItem('velo-shortcuts'))||DEFAULTS}catch{shortcuts=DEFAULTS}
 if(!Array.isArray(shortcuts)||!shortcuts.every(s=>Array.isArray(s)&&s[0]&&/^https?:\/\//.test(s[1]||'')))shortcuts=DEFAULTS;
+try{if(!localStorage.getItem('velo-rewards-tile-v1')){localStorage.setItem('velo-rewards-tile-v1','1');if(!shortcuts.some(s=>/rewards\.microsoft\.com/.test(s[1]))){shortcuts.push(['Rewards','https://rewards.microsoft.com']);localStorage.setItem('velo-shortcuts',JSON.stringify(shortcuts));}}}catch(e){}
 const esc=s=>String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const HOST_ICONS={'echochatuk.pages.dev':'Echo','youtube.com':'YouTube','www.youtube.com':'YouTube','github.com':'GitHub','reddit.com':'Reddit','www.reddit.com':'Reddit','open.spotify.com':'Spotify','mail.google.com':'Gmail'};
+const HOST_ICONS={'echochatuk.pages.dev':'Echo','youtube.com':'YouTube','www.youtube.com':'YouTube','github.com':'GitHub','reddit.com':'Reddit','www.reddit.com':'Reddit','open.spotify.com':'Spotify','mail.google.com':'Gmail','rewards.microsoft.com':'Rewards'};
 function renderTiles(){tiles.innerHTML=shortcuts.map(([n,u],i)=>{let host='';try{host=new URL(u).hostname}catch(e){} const known=ICONS[n]||ICONS[HOST_ICONS[host]]; const fb=`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#18c98b"/><text x="24" y="31" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${esc(n[0]||'?')}</text></svg>`;
 const icon=known?`<span class="icon">${known}</span>`:`<img src="https://${host}/apple-touch-icon.png" alt="" data-host="${esc(host)}" onerror="if(!this.dataset.step){this.dataset.step=1;this.src='https://www.google.com/s2/favicons?domain='+this.dataset.host+'&sz=256'}else{this.style.display='none';this.nextElementSibling.style.display='flex'}"><span class="icon" style="display:none">${fb}</span>`;
-return `<a class="tile" href="${esc(u)}" title="${esc(n)}">${icon}${esc(n)}<span class="x" title="Remove" data-i="${i}">✕</span></a>`}).join('');
+return `<a class="tile" style="--i:${i}" href="${esc(u)}" title="${esc(n)}">${icon}${esc(n)}<span class="x" title="Remove" data-i="${i}">✕</span></a>`}).join('');
 document.querySelectorAll('.tile .x').forEach(x=>x.onclick=e=>{e.preventDefault();e.stopPropagation();shortcuts.splice(+x.dataset.i,1);save();renderTiles();});}
 function save(){localStorage.setItem('velo-shortcuts',JSON.stringify(shortcuts))}
 renderTiles();
@@ -72,5 +99,18 @@ sAdd.onclick=()=>{const n=sName.value.trim(),u=sUrl.value.trim();if(!n||!u){sAdd
 [sName,sUrl].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')sAdd.click();}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.classList.remove('open');});
 function tick(){const d=new Date();time.textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});date.textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});}tick();setInterval(tick,1000);
-search.onsubmit=e=>{e.preventDefault();const v=q.value.trim();if(v)location.href=/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v)&&!v.includes(' ')?'https://'+v:'https://duckduckgo.com/?q='+encodeURIComponent(v);};
+const SEARCH_ENGINES={duckduckgo:'https://duckduckgo.com/?q=',bing:'https://www.bing.com/search?q='};
+const engineParam=new URLSearchParams(location.search).get('search');
+let searchEngine=SEARCH_ENGINES[engineParam]?engineParam:(localStorage.getItem('velo-search')||'duckduckgo');
+if(!SEARCH_ENGINES[searchEngine])searchEngine='duckduckgo';
+try{localStorage.setItem('velo-search',searchEngine)}catch(e){}
+search.onsubmit=e=>{e.preventDefault();const v=q.value.trim();if(v)location.href=/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v)&&!v.includes(' ')?'https://'+v:SEARCH_ENGINES[searchEngine]+encodeURIComponent(v);};
+// Subtle parallax (rAF-throttled, transform only) + pause when hidden.
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  let raf=0;
+  addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
+    document.documentElement.style.setProperty('--px',((e.clientX/innerWidth)-.5).toFixed(3));
+    document.documentElement.style.setProperty('--py',((e.clientY/innerHeight)-.5).toFixed(3));});},{passive:true});
+}
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('paused',document.hidden));
 </script></body></html>

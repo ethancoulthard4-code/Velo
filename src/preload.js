@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('velo', {
   removeBookmark: url => ipcRenderer.invoke('bookmark:remove', url),
   clearHistory: () => ipcRenderer.invoke('history:clear'),
   toggleTheme: () => ipcRenderer.invoke('theme:toggle'),
+  setSearchEngine: e => ipcRenderer.invoke('search:set', e),
   openDownload: p => ipcRenderer.invoke('dl:open', p),
   showDownload: p => ipcRenderer.invoke('dl:show', p),
   clearDownloads: () => ipcRenderer.invoke('dl:clear'),
