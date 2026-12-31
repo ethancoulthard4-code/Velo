@@ -53,3 +53,20 @@ body:has(#panel.open) #clock{right:360px}
 #panel .walls button[data-w=alpine]{background:#1c4050!important}
 
 #panel{max-height:none}#studio select{max-width:100%}#panel .walls button[data-w=alpine]{background-image:url(../assets/alpine-midnight.webp)!important;background-size:cover!important}#tiles .tile{max-width:100%}#panel input[type=file]{display:block}#tiles .tile .icon{pointer-events:none} #panel #studio button{width:auto}
+
+body[data-wall=twilight] .wall{filter:hue-rotate(72deg) saturate(.8) brightness(.87);transition:none}
+body[data-wall=twilight] .scrim{background:linear-gradient(#09092038,#09081744 38%,#0505178c),radial-gradient(ellipse at center,#02021475,transparent 65%)}
+.walls button[data-w=twilight]{background:linear-gradient(150deg,#443088,#172c4a)}
+body:not([data-wall=black]) .tile{background:linear-gradient(145deg,#ffffff13,transparent 74%),rgb(10 10 18 / var(--alpha));border-color:#ffffff36}
+body:not(.mono) .tile:hover{box-shadow:0 6px 24px #03021177,inset 0 1px 0 #fff5;border-color:var(--accent)}
+.logo img{filter:drop-shadow(0 5px 14px #0007)}
+#tiles .tile svg{border-radius:0}
+
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+#studio .looks button{background:linear-gradient(145deg,color-mix(in srgb,var(--tint) 48%,#080810),#121119 85%);padding:16px 1px 7px;text-shadow:0 1px 4px black}
+#studio .looks button:hover{outline:1px solid var(--tint)}
+body.toned[data-wall=mono] .scrim{background:linear-gradient(160deg,#07060d73,transparent 50%,#07060dab),radial-gradient(ellipse at 70% 12%,color-mix(in srgb,var(--accent) 48%,transparent),transparent 70%),color-mix(in srgb,var(--accent) 14%,#05040b44)}
+body.toned[data-wall=mono] :is(.tile,#search,#customise,#panel){background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 21%,transparent),transparent),rgb(10 7 15 / var(--alpha));border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+body.toned[data-wall=mono] #panel{background-color:#0c0912f5}
+body.toned .logo img{filter:drop-shadow(0 3px 16px color-mix(in srgb,var(--accent) 52%,transparent))}
+body[data-wall=twilight] .wall{inset:0;background:url(../assets/alpine-midnight.webp) center/cover;transform:none}

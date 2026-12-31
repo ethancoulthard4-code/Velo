@@ -167,6 +167,7 @@ async function loadExtensions(){
   }catch(e){}
   sendState();
 }
+if(process.platform==='win32')app.setAppUserModelId('uk.velo.browser');
 app.whenReady().then(async ()=>{
   loadStore(); vault=new Vault(vaultFile()); await loadExtensions(); loadWaveSession();
   for(const ses of [session.defaultSession, session.fromPartition('incognito')]) ses.on('will-download',(_e,item)=>{
@@ -181,7 +182,7 @@ app.whenReady().then(async ()=>{
   for(const ses of [session.defaultSession, session.fromPartition('incognito')]) ses.setPermissionRequestHandler((_wc,_p,cb)=>cb(false));
   win = new BrowserWindow({ width:1280, height:820, minWidth:720, minHeight:480, frame:false,
     backgroundColor:'#07131a', title:'Velo',
-    icon: path.join(__dirname,'..','assets','icon.png'),
+    icon: path.join(__dirname,'..','assets',process.platform==='win32'?'icon.ico':'icon.png'),
     webPreferences:{ preload:path.join(__dirname,'preload.js'), contextIsolation:true, nodeIntegration:false } });
   win.setMenuBarVisibility(false);
   win.loadFile(path.join(__dirname,'index.html'));

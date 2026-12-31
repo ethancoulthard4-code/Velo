@@ -1,6 +1,6 @@
 (()=>{
 const el=id=>document.getElementById(id),key='velo-midnight-1';
-const base={rail:'icons',vertical:false,minimal:false,accent:'#dedee5',blur:16,opacity:54,mono:true,showTime:true,centre:true,wall:'mono',rotate:0,photo:0};
+const base={rail:'icons',vertical:false,minimal:false,accent:'#dedee5',blur:16,opacity:54,mono:false,showTime:true,centre:true,wall:'mono',rotate:0,photo:0};
 let a={...base,wall:localStorage.getItem('velo-wall')||'mono'},timer,url,seq=0,db,photos=[];
 try{Object.assign(a,JSON.parse(localStorage.getItem(key)))}catch{}
 const checks={minimal:'Minimal mode',vertical:'Vertical tabs',centre:'Show central search',showTime:'Clock and date',mono:'Monochrome shortcuts'};
@@ -12,10 +12,22 @@ Object.entries(checks).map(([id,label])=>'<label>'+label+'<input id="'+id+'" typ
 '<h3>Glass</h3><label>Transparency <output id="amount"></output><input id="opacity" type="range" min="0" max="90"></label><label>Blur <output id="radius"></output><input id="blur" type="range" min="0" max="28"></label><label>Accent<input id="accent" type="color"></label>'+
 '<h3>My wallpapers</h3><input type="file" aria-label="Add wallpapers" id="upload" accept="image/png,image/jpeg,image/webp" multiple><select id="pictures" aria-label="Uploaded wallpapers" hidden style="width:100%"></select>'+
 '<label>Rotate every<select id="rotate"><option value="0">Off</option><option value="1">1 minute</option><option value="15">15 minutes</option><option value="60">Hour</option><option value="1440">Day</option></select></label><small>Rotates uploaded photos, or built-in wallpapers if fewer than two photos.</small><p><button id="reset">Reset to defaults</button></p>';
+const looks={Midnight:'#dedee5',Berry:'#fa68aa',Iris:'#ab91ff',Glacier:'#64c6ff',Ember:'#ff9962',Jade:'#49dfb6'};
+const themes=document.createElement('div');
+themes.className='looks';
+el('status').before(themes);
+for(const [name,tint] of Object.entries(looks)){
+ const btn=document.createElement('button');
+ btn.dataset.look=name;btn.textContent=name;btn.style.setProperty('--tint',tint);
+ btn.onclick=()=>{Object.assign(a,{accent:tint,wall:'mono',rotate:0});update()};
+ themes.append(btn)
+}
 const controls=['rail',...Object.keys(checks),'opacity','blur','accent','rotate'];
 function apply(saveIt=true){
  const b=document.body;
- document.querySelectorAll('[data-p]').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.p===(a.minimal?'minimal':a.wall==='black'?'black':a.wall==='mono'?'mono':''))));
+ b.classList.toggle('toned',a.accent!==base.accent);
+ for(const btn of themes.children)btn.setAttribute('aria-pressed',String(a.wall==='mono'&&!a.rotate&&looks[btn.dataset.look]===a.accent));
+ document.querySelectorAll('[data-p]').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.p===(a.minimal?'minimal':a.wall==='black'?'black':a.wall==='mono'&&a.accent===base.accent?'mono':''))));
  b.classList.toggle('mono',a.mono);
  b.style.setProperty('--accent',a.accent);
  b.style.setProperty('--blur',a.blur+'px');

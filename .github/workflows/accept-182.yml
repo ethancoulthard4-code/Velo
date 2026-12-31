@@ -1,0 +1,68 @@
+name: Velo 1.8.2 Windows acceptance
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/accept-182.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.event.head_commit.message == 'Test and release Velo 1.8.2 on Windows'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install electron-builder --win nsis zip --publish never
+      - name: Launch packaged browser and check window and new tab
+        shell: pwsh
+        run: |
+          $env:VELO_SCREENSHOT="$env:RUNNER_TEMP\Velo.png"
+          $p=Start-Process -FilePath 'dist\win-unpacked\Velo.exe' -PassThru
+          if (!$p.WaitForExit(45000) -or $p.ExitCode -ne 0) {throw 'Startup failed'}
+          foreach ($file in @($env:VELO_SCREENSHOT,"$env:VELO_SCREENSHOT.view.png")) {
+            if ((Get-Item $file -ErrorAction Stop).Length -lt 10000) {throw 'Empty capture'}
+          }
+          if (!(Test-Path dist/latest.yml)) {throw 'Missing update manifest'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-startup
+          path: ${{ runner.temp }}/Velo.png*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Velo-182
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/*.zip
+            dist/latest.yml
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Velo-182
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd dist
+          mv 'Velo Setup 1.8.2.exe' Velo-Setup-1.8.2.exe
+          mv 'Velo Setup 1.8.2.exe.blockmap' Velo-Setup-1.8.2.exe.blockmap
+          test -s Velo-1.8.2-win.zip
+          sed -i 's/Velo Setup 1.8.2.exe/Velo-Setup-1.8.2.exe/g' latest.yml
+          grep -q 'version: 1.8.2' latest.yml
+          grep -Fq Velo-Setup-1.8.2.exe latest.yml
+          grep -Fq "$(openssl dgst -sha512 -binary Velo-Setup-1.8.2.exe | openssl base64 -A)" latest.yml
+          gh release create v1.8.2 Velo-Setup-1.8.2.exe Velo-Setup-1.8.2.exe.blockmap Velo-1.8.2-win.zip latest.yml --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Velo 1.8.2' --notes 'Six colour themes in Customise, refreshed Gmail and Spotify shortcuts and a new Windows icon. Windows x64. Unsigned build.' --draft
+          gh release edit v1.8.2 --repo "$GITHUB_REPOSITORY" --draft=false --latest

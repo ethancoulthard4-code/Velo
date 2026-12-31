@@ -119,6 +119,8 @@ body.minimal #tbCustom,#splash{display:none}
 #chrome,#side{transition:none}
 #side{overflow:auto;scrollbar-width:thin}
 #side>*{flex-shrink:0}
+
+body.toned:not(.incognito):not(.light){--chrome:color-mix(in srgb,var(--accent) 12%,#080609);--chrome2:color-mix(in srgb,var(--accent) 19%,#09070d);--line:color-mix(in srgb,var(--accent) 24%,transparent);--hover:color-mix(in srgb,var(--accent) 16%,transparent);--muted:#d5ced8}
 </style></head><body>
 <div id="splash" title="Click to skip"><svg width="92" height="92" viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff5cf"/><stop offset="1" stop-color="#0ea873"/></linearGradient></defs><path d="M6 10 L34 10 L50 62 L66 10 L94 10 L58 92 L42 92Z" fill="url(#sg)"/><path d="M50 62 L66 10 L94 10 L58 92Z" fill="#ffffff2e"/><path d="M34 10 L50 62 L42 92 L6 10Z" fill="#00000022"/></svg><div class="word">VELO</div></div>
 <script>setTimeout(()=>document.getElementById('splash').classList.add('gone'),800);document.getElementById('splash').onclick=e=>e.currentTarget.classList.add('gone');</script>
@@ -393,7 +395,7 @@ $('side').addEventListener('mouseenter',()=>{railOpen=true;if(S.prefs?.sidebar==
 $('side').addEventListener('mouseleave',()=>{railOpen=false;if(S.prefs?.sidebar==='auto')applyPrefs()});
 function applyPrefs(){
   const P=S.prefs||{};
-  document.documentElement.style.setProperty('--accent',P.accent||'#dedee5');
+  document.body.classList.toggle('toned',!!P.accent&&P.accent!=='#dedee5');document.documentElement.style.setProperty('--accent',P.accent||'#dedee5');
   document.documentElement.style.setProperty('--glass',P.glass??.55);
   try{localStorage.setItem('velo-accent',P.accent||'#dedee5');localStorage.setItem('velo-glass',P.glass??.55);}catch(e){}
   document.body.classList.toggle('compact',!!P.compact);

@@ -13,7 +13,10 @@
       "allowToChangeInstallationDirectory": false,
       "differentialPackage": true,
       "runAfterFinish": true,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico"
     },
     "productName": "Velo",
     "win": {
@@ -22,7 +25,7 @@
         "nsis",
         "zip"
       ],
-      "signAndEditExecutable": false
+      "signAndEditExecutable": true
     },
     "publish": [
       {
@@ -50,7 +53,7 @@
     "test:buttons": "electron . --no-sandbox",
     "postinstall": "node scripts/extract-assets.js"
   },
-  "version": "1.8.1",
+  "version": "1.8.2",
   "dependencies": {
     "electron-updater": "^6.8.11"
   }
