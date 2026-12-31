@@ -1,63 +1,31 @@
-name: Velo 1.8.1 Windows acceptance
+name: Publish tested Velo 1.8.1
 on:
   push:
     branches: [main]
     paths: ['.github/workflows/accept-181.yml']
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
-  windows:
-    if: github.event.head_commit.message == 'Test and release Velo 1.8.1 on Windows'
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx --no-install electron-builder --win nsis zip --publish never
-      - name: Launch packaged browser and check window and new tab
-        shell: pwsh
-        run: |
-          $env:VELO_SCREENSHOT="$env:RUNNER_TEMP\Velo.png"
-          $p=Start-Process -FilePath 'dist\win-unpacked\Velo.exe' -PassThru
-          if (!$p.WaitForExit(45000) -or $p.ExitCode -ne 0) {throw 'Startup failed'}
-          foreach ($file in @($env:VELO_SCREENSHOT,"$env:VELO_SCREENSHOT.view.png")) {
-            if ((Get-Item $file -ErrorAction Stop).Length -lt 10000) {throw 'Empty capture'}
-          }
-          if (!(Test-Path dist/latest.yml)) {throw 'Missing update manifest'}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Windows-startup
-          path: ${{ runner.temp }}/Velo.png*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Velo-181
-          path: |
-            dist/*.exe
-            dist/*.blockmap
-            dist/*.zip
-            dist/latest.yml
   publish:
-    needs: windows
+    if: github.event.head_commit.message == 'Publish the verified Windows build of Velo 1.8.1'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: Velo-181
-          path: dist
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          test -s dist/Velo-Setup-1.8.1.exe
-          test -s dist/Velo-1.8.1-win.zip
-          grep -q 'version: 1.8.1' dist/latest.yml
-          gh release create v1.8.1 dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Velo 1.8.1' --notes 'Midnight Glass presets, live appearance settings, wallpaper rotation and reorderable shortcuts.' --draft
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/18337884700/zip > build.zip
+          echo "914174b92ee7efe7c8a00420406ce4b438d850e043f3c0086e49c7c3ff729c90  build.zip" | sha256sum -c -
+          unzip build.zip -d dist
+          cd dist
+          mv 'Velo Setup 1.8.1.exe' Velo-Setup-1.8.1.exe
+          mv 'Velo Setup 1.8.1.exe.blockmap' Velo-Setup-1.8.1.exe.blockmap
+          test -s Velo-1.8.1-win.zip
+          sed -i 's/Velo Setup 1.8.1.exe/Velo-Setup-1.8.1.exe/g' latest.yml
+          cat latest.yml
+          grep -q 'version: 1.8.1' latest.yml
+          grep -Fq Velo-Setup-1.8.1.exe latest.yml
+          grep -Fq "$(openssl dgst -sha512 -binary Velo-Setup-1.8.1.exe | openssl base64 -A)" latest.yml
+          gh release create v1.8.1 Velo-Setup-1.8.1.exe Velo-Setup-1.8.1.exe.blockmap Velo-1.8.1-win.zip latest.yml --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Velo 1.8.1' --notes 'Midnight Glass presets, live appearance settings, wallpaper rotation and reorderable shortcuts. Windows x64. Unsigned build.' --draft
           gh release edit v1.8.1 --repo "$GITHUB_REPOSITORY" --draft=false --latest
