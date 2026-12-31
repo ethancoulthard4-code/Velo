@@ -109,27 +109,22 @@ function setupUpdater(){
   updaterStarted=true;
   let autoUpdater;
   try{ ({ autoUpdater } = require('electron-updater')); }
-  catch(e){ console.error('updater load failed',e); return fallbackUpdateCheck(); }
-  autoUpdater.autoDownload=false;           // ask first, then download
-  autoUpdater.autoInstallOnAppQuit=true;    // if they pick Later, installs on quit
+  catch(e){ console.error('updater load failed',e); return; }
+  autoUpdater.autoDownload=true;            // silent background download, no prompt
+  autoUpdater.autoInstallOnAppQuit=true;
   autoUpdater.allowDowngrade=false;
-  autoUpdater.on('update-available', async info=>{
-    const r=await dialog.showMessageBox(win,{type:'info',title:'Velo update available',
-      message:`Velo ${info.version} is available`,detail:'Download it now? It installs when you restart Velo.',
-      buttons:['Download now','Later'],defaultId:0,cancelId:1});
-    if(r.response===0){ try{ await autoUpdater.downloadUpdate(); }catch(e){ fallbackUpdateCheck(); } }
-  });
-  autoUpdater.on('download-progress',p=>{ if(win) win.setProgressBar((p.percent||0)/100); });
+  autoUpdater.on('download-progress',p=>{ if(win){win.setProgressBar((p.percent||0)/100); win.webContents.send('update-progress',Math.round(p.percent||0));} });
   autoUpdater.on('update-downloaded', async info=>{
-    if(win) win.setProgressBar(-1);
+    if(win){win.setProgressBar(-1); win.webContents.send('update-progress',100);}
     const r=await dialog.showMessageBox(win,{type:'info',title:'Velo update ready',
-      message:`Velo ${info.version} downloaded`,detail:'Restart Velo now to install it?',
-      buttons:['Restart and install','Later'],defaultId:0,cancelId:1});
-    if(r.response===0) autoUpdater.quitAndInstall(false,true);
+      message:`Velo ${info.version} is ready`,detail:'Restart now to finish? It installs silently — no wizard.',
+      buttons:['Restart now','Later'],defaultId:0,cancelId:1});
+    if(r.response===0) autoUpdater.quitAndInstall(true,true); // silent install + relaunch
   });
-  autoUpdater.on('error',err=>{ console.error('autoUpdater error',err); if(win) win.setProgressBar(-1); fallbackUpdateCheck(); });
-  // checkForUpdates rejects on error too; the 'error' handler above owns fallback (once)
-  autoUpdater.checkForUpdates().catch(()=>{});
+  autoUpdater.on('error',err=>{ console.error('autoUpdater error',err); if(win) win.setProgressBar(-1); });
+  const check=()=>autoUpdater.checkForUpdates().catch(()=>{});
+  setTimeout(check,20000); // don't compete with startup
+  setInterval(check,4*60*60*1000);
 }
 // Fallback only: electron-updater failed, so just point at the release page.
 function fallbackUpdateCheck(){

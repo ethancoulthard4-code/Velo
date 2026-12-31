@@ -40,5 +40,6 @@ contextBridge.exposeInMainWorld('velo', {
   syncPull: () => ipcRenderer.invoke('sync:pull'),
   setInset: r => ipcRenderer.invoke('ui:inset', r),
   onState: cb => ipcRenderer.on('state', (_e, s) => cb(s)),
-  onFocusAddr: cb => ipcRenderer.on('focus-addr', () => cb())
+  onFocusAddr: cb => ipcRenderer.on('focus-addr', () => cb()),
+  onUpdateProgress: cb => ipcRenderer.on('update-progress', (_e, pct) => cb(pct))
 });
