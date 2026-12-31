@@ -8,7 +8,7 @@ body[data-wall=aurora] .wall{filter:hue-rotate(38deg) saturate(1.25)}
 body[data-wall=dusk] .wall{filter:hue-rotate(-24deg) brightness(.82) saturate(1.1)}
 body[data-wall=amoled] .wall{filter:brightness(.55) contrast(1.15)}
 body[data-wall=mono] .wall{filter:grayscale(1) contrast(1.08) brightness(.92)}
-body[data-wall=mono] .logo svg,body[data-wall=mono] .tile svg,body[data-wall=mono] .tile img{filter:grayscale(1) brightness(1.15)}
+
 body[data-wall=custom] .wall{background-image:var(--custom-wall)}
 .scrim{position:absolute;inset:0;background:radial-gradient(ellipse 62% 52% at 50% 46%,rgba(0,0,0,.42),transparent 72%),linear-gradient(180deg,rgba(0,0,0,.28),transparent 30%,transparent 62%,rgba(0,0,0,.5))}
 #clock{position:absolute;top:26px;right:34px;text-align:right;text-shadow:0 2px 16px rgba(0,0,0,.8);z-index:3;animation:riseIn .8s .05s ease both}
@@ -56,24 +56,20 @@ input::placeholder{color:rgba(255,255,255,.82)}
 #panel p{font-size:12px;opacity:.72;line-height:1.5}
 body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}main,.wall{transform:none!important}}
-</style></head><body data-wall="alpine"><div class="wall"></div><div class="scrim"></div>
+</style><link rel="stylesheet" href="midnight.css"></head><body data-wall="alpine"><div class="wall"></div><div class="scrim"></div>
 <div id="clock"><div id="time"></div><div id="date"></div></div>
 <main>
-<div class="logo"><svg width="60" height="60" style="margin-right:-3px" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff5cf"/><stop offset="1" stop-color="#0ea873"/></linearGradient></defs><path d="M6 10 L34 10 L50 62 L66 10 L94 10 L58 92 L42 92Z" fill="url(#g)"/><path d="M50 62 L66 10 L94 10 L58 92Z" fill="#ffffff2e"/><path d="M34 10 L50 62 L42 92 L6 10Z" fill="#00000026"/></svg><span>elo</span></div>
-<div class="tagline">Browse at speed</div>
+<div class="logo"><img src="ribbon.svg" alt="">Velo</div>
+
 <form id="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16 L22 22"/></svg><input id="q" placeholder="Search the web" autocomplete="off" aria-label="Search the web"></form>
 <nav class="tiles" id="tiles" aria-label="Shortcuts"></nav></main>
 <button id="customise" title="Customise new tab"><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/></svg>Customise</button>
-<div id="panel">
+<div id="panel"><div id="studio"></div>
 <h3>Wallpaper</h3><div class="walls">
 <button data-w="alpine">Alpine Midnight</button>
 <button data-w="aurora">Aurora Violet</button>
 <button data-w="dusk">Alpine Dusk</button>
 <button data-w="amoled">Midnight AMOLED</button><button data-w="mono">Midnight Mono</button></div>
-<button class="uploadBtn" id="wallUploadBtn" style="margin-top:8px">Upload your own wallpaper…</button>
-<input type="file" id="wallUpload" accept="image/*" hidden>
-<h3>Glass</h3>
-<label class="row">Transparency <input type="range" id="glassRange" min="15" max="90"></label>
 <h3>Add shortcut</h3><input id="sName" placeholder="Name"><input id="sUrl" placeholder="example.com"><button class="add" id="sAdd">Add shortcut</button>
 <p>Hover a tile and tap ✕ to remove it. Wallpaper, shortcuts and glass are saved on this device.</p></div>
 <script>
@@ -97,30 +93,7 @@ return `<a class="tile" style="--i:${i}" href="${esc(u)}" title="${esc(n)}">${ic
 document.querySelectorAll('.tile .x').forEach(x=>x.onclick=e=>{e.preventDefault();e.stopPropagation();shortcuts.splice(+x.dataset.i,1);save();renderTiles();});}
 function save(){localStorage.setItem('velo-shortcuts',JSON.stringify(shortcuts))}
 renderTiles();
-let savedWall=localStorage.getItem('velo-wall')||'alpine';
-if(savedWall==='sunset')savedWall='dusk';
-if(!['alpine','aurora','dusk','amoled','mono','custom'].includes(savedWall))savedWall='alpine';
-document.body.dataset.wall=savedWall;
-try{const cw=localStorage.getItem('velo-wall-custom');if(cw)document.documentElement.style.setProperty('--custom-wall','url('+cw+')');}catch(e){}
-try{const ac=localStorage.getItem('velo-accent');if(ac)document.documentElement.style.setProperty('--accent',ac);
-const gl=parseFloat(localStorage.getItem('velo-glass'));if(gl)document.documentElement.style.setProperty('--glass',gl);}catch(e){}
-const gr=document.getElementById('glassRange');
-gr.value=Math.round((parseFloat(localStorage.getItem('velo-glass'))||.55)*100);
-gr.oninput=()=>{const v=gr.value/100;document.documentElement.style.setProperty('--glass',v);try{localStorage.setItem('velo-glass',v)}catch(e){}};
-document.getElementById('wallUploadBtn').onclick=()=>document.getElementById('wallUpload').click();
-document.getElementById('wallUpload').onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  const img=new Image();const url=URL.createObjectURL(f);
-  img.onload=()=>{const scale=Math.min(1,1920/img.width);const c=document.createElement('canvas');
-    c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    const data=c.toDataURL('image/jpeg',.82);
-    try{localStorage.setItem('velo-wall-custom',data);}catch(err){}
-    document.documentElement.style.setProperty('--custom-wall','url('+data+')');
-    document.body.dataset.wall='custom';localStorage.setItem('velo-wall','custom');markWalls();
-    URL.revokeObjectURL(url);};
-  img.src=url;
-};
+const cw=localStorage.getItem('velo-wall-custom');if(cw&&cw.startsWith('data:image/'))document.documentElement.style.setProperty('--custom-wall','url('+cw+')');
 function markWalls(){document.querySelectorAll('.walls button').forEach(b=>b.classList.toggle('sel',b.dataset.w===document.body.dataset.wall))}markWalls();
 document.querySelectorAll('.walls button').forEach(b=>b.onclick=()=>{document.body.dataset.wall=b.dataset.w;localStorage.setItem('velo-wall',b.dataset.w);markWalls();});
 customise.onclick=()=>panel.classList.toggle('open');
@@ -134,13 +107,5 @@ let searchEngine=SEARCH_ENGINES[engineParam]?engineParam:(localStorage.getItem('
 if(!SEARCH_ENGINES[searchEngine])searchEngine='duckduckgo';
 try{localStorage.setItem('velo-search',searchEngine)}catch(e){}
 search.onsubmit=e=>{e.preventDefault();const v=q.value.trim();if(v)location.href=/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v)&&!v.includes(' ')?'https://'+v:SEARCH_ENGINES[searchEngine]+encodeURIComponent(v);};
-// Subtle parallax (rAF-throttled, transform only) + pause when hidden.
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  let raf=0;
-  addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
-    document.documentElement.style.setProperty('--px',((e.clientX/innerWidth)-.5).toFixed(3));
-    document.documentElement.style.setProperty('--py',((e.clientY/innerHeight)-.5).toFixed(3));});},{passive:true});
-}
-document.addEventListener('visibilitychange',()=>document.body.classList.toggle('paused',document.hidden));
+</script><script src="studio.js"></script></body></html>
 
-</script></body></html>

@@ -34,7 +34,7 @@
     ],
     "compression": "maximum"
   },
-  "description": "Velo Browser \u2014 Browse at speed. A fast, glass-themed Chromium browser by Ethan.",
+  "description": "Velo Browser — Browse at speed. A fast, glass-themed Chromium browser by Ethan.",
   "devDependencies": {
     "electron": "^33.2.1",
     "electron-builder": "^25.1.8"
@@ -50,7 +50,7 @@
     "test:buttons": "electron . --no-sandbox",
     "postinstall": "node scripts/extract-assets.js"
   },
-  "version": "1.8.0",
+  "version": "1.8.1",
   "dependencies": {
     "electron-updater": "^6.8.11"
   }

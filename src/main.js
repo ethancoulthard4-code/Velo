@@ -14,7 +14,7 @@ const SEARCHES = { duckduckgo:'https://duckduckgo.com/?q=', bing:'https://www.bi
 const REWARDS_URL='https://rewards.microsoft.com/';
 let win, tabs = [], activeId = null, nextId = 1;
 const storeFile = () => path.join(app.getPath('userData'), 'velo-data.json');
-const PREF_DEFAULTS={themeMode:'dark',accent:'#2ee6a8',glass:0.55,compact:false,verticalTabs:false,sidebar:'icons',toolbar:['rewards','downloads','wave'],pinned:[],keybinds:{newTab:'t',closeTab:'w',address:'l',incognito:'n'}};
+const PREF_DEFAULTS={themeMode:'dark',minimal:false,accent:'#dedee5',glass:0.54,compact:false,verticalTabs:false,sidebar:'icons',toolbar:['rewards','downloads','wave'],pinned:[],keybinds:{newTab:'t',closeTab:'w',address:'l',incognito:'n'}};
 let store = { bookmarks: [], history: [], disabledExtensions: [], theme:'dark', searchEngine:'duckduckgo', prefs:{...PREF_DEFAULTS} };
 let downloads=[]; let waveCookie='', waveUser=null; let uiInset=0; let layout={left:52,top:84};
 let vault=null, vaultPrompt=null, syncVersion=0, syncAt=null, masterPw=null;
@@ -46,7 +46,7 @@ function sendState(){
   });
 }
 function attachView(tab){
-  const view = new BrowserView({ webPreferences:{ contextIsolation:true, nodeIntegration:false, sandbox:true, spellcheck:false, backgroundThrottling:true, partition: tab.incognito?'incognito':undefined } });
+  const view = new BrowserView({ webPreferences:{ contextIsolation:true, nodeIntegration:false, sandbox:true, preload:path.join(__dirname,"style-bridge.js"), spellcheck:false, backgroundThrottling:true, partition: tab.incognito?'incognito':undefined } });
   tab.view=view; tab.sleeping=false;
   const wc = view.webContents;
   wc.setWindowOpenHandler(({url})=>{ createTab(url,tab.incognito); return {action:'deny'}; });
@@ -400,6 +400,22 @@ ipcMain.handle('sync:import',async()=>{
   }catch(e){ return {ok:false}; }
 });
 
+
+function publicStyle(){
+ const {accent,sidebar,verticalTabs,glass,minimal}=store.prefs;
+ return {accent,sidebar,verticalTabs,glass,minimal};
+}
+function localTab(wc){
+ return wc&&!wc.isDestroyed()&&wc.getURL().split('?')[0]===require('url').pathToFileURL(path.join(__dirname,'newtab.html')).href;
+}
+function broadcastStyle(){for(const t of tabs){const wc=t.view?.webContents;if(localTab(wc))wc.send('style:changed',publicStyle())}}
+ipcMain.on('style:read',e=>{e.returnValue=localTab(e.sender)?publicStyle():null});
+ipcMain.on('style:write',(e,sidebar,verticalTabs,minimal,accent,opacity)=>{
+ if(e.senderFrame!==e.sender.mainFrame||!localTab(e.sender)||!tabs.some(t=>!t.incognito&&t.view?.webContents===e.sender))return;
+ if(!['auto','icons','labels','hidden'].includes(sidebar)||!/^#[a-f0-9]{6}$/i.test(accent)||!Number.isFinite(opacity))return;
+ Object.assign(store.prefs,{sidebar,verticalTabs:!!verticalTabs,minimal:!!minimal,accent,glass:Math.max(0,Math.min(.9,opacity/100))});
+ saveStore();sendState();broadcastStyle()
+});
 // Window controls (custom title bar) + layout + prefs
 ipcMain.handle('win:minimize',()=>win&&win.minimize());
 ipcMain.handle('win:maximize',()=>{ if(!win)return false; if(win.isMaximized())win.unmaximize(); else win.maximize(); return win.isMaximized(); });
@@ -409,14 +425,14 @@ ipcMain.handle('prefs:set',(_e,patch)=>{
   const p={...store.prefs};
   if(['dark','light','auto'].includes(patch.themeMode))p.themeMode=patch.themeMode;
   if(/^#[0-9a-f]{6}$/i.test(patch.accent||''))p.accent=patch.accent;
-  if(typeof patch.glass==='number')p.glass=Math.max(0.15,Math.min(0.9,patch.glass));
+  if(typeof patch.glass==='number')p.glass=Math.max(0,Math.min(0.9,patch.glass));
   if(typeof patch.compact==='boolean')p.compact=patch.compact;
   if(typeof patch.verticalTabs==='boolean')p.verticalTabs=patch.verticalTabs;
-  if(['icons','labels','hidden'].includes(patch.sidebar))p.sidebar=patch.sidebar;
+  if(['icons','labels','hidden','auto'].includes(patch.sidebar))p.sidebar=patch.sidebar;
   if(Array.isArray(patch.toolbar))p.toolbar=patch.toolbar.filter(x=>['bookmarks','history','downloads','vault','wave','rewards','extensions','sync'].includes(x)).slice(0,6);
   if(Array.isArray(patch.pinned))p.pinned=patch.pinned.filter(x=>x&&x.name&&/^https?:\/\//.test(x.url||'')).slice(0,12).map(x=>({name:String(x.name).slice(0,40),url:x.url}));
   if(patch.keybinds&&typeof patch.keybinds==='object'){ for(const k of ['newTab','closeTab','address','incognito']){ const v=String(patch.keybinds[k]||'').toLowerCase(); if(/^[a-z]$/.test(v))p.keybinds[k]=v; } }
-  store.prefs=p; store.theme=resolvedTheme(); saveStore(); sendState(); return p;
+  store.prefs=p; store.theme=resolvedTheme(); saveStore(); sendState(); broadcastStyle(); return p;
 });
 // Theme
 ipcMain.handle('search:set',(_e,e)=>{ store.searchEngine=SEARCHES[e]?e:'duckduckgo'; saveStore(); sendState(); return store.searchEngine; });

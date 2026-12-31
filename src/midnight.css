@@ -1,0 +1,55 @@
+body{background:#060607;--accent:#ddd;accent-color:var(--accent);color-scheme:dark}
+body[data-wall=mono] .wall,body[data-wall=alpine] .wall,body[data-wall=photo] .wall{inset:0;background:linear-gradient(#0002,#0005),var(--photo,url(../assets/alpine-midnight.webp)) center/cover no-repeat;transform:none;transition:none}
+body[data-wall=mono] .wall{filter:grayscale(1) brightness(.76)}
+body[data-wall=black] .wall{background:#000}
+body:is([data-wall=mono],[data-wall=alpine],[data-wall=photo],[data-wall=black]) :is(.scene,.stars),body:is([data-wall=mono],[data-wall=alpine],[data-wall=photo],[data-wall=black]) .wall:before,body:is([data-wall=mono],[data-wall=alpine],[data-wall=photo],[data-wall=black]) .wall:after{display:none}
+main{padding:60px 24px 48px;overflow:auto;justify-content:safe center;transform:none}
+.logo{gap:14px;font-size:clamp(40px,6vw,70px);letter-spacing:-3px;line-height:1.1}
+.logo img{width:1.32em;filter:drop-shadow(0 3px 10px #0005)}
+#search,.tile,#customise{background:rgb(12 12 15 / var(--alpha));border:1px solid #ffffff50;backdrop-filter:blur(var(--blur));box-shadow:0 6px 22px #0003,inset 0 1px #fff2}
+#search{width:min(665px,85%);height:55px;flex-shrink:0;margin-top:34px}
+#search:focus-within,.tile:hover,.tile:focus-visible{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#q{font-size:16px;min-width:0}
+.tiles{gap:15px;margin-top:32px;max-width:100%}
+.tile{width:86px;height:86px;border-radius:17px;font-size:12px;gap:6px;animation:none;overflow:hidden;white-space:nowrap;display:flex}
+.tile img,.tile svg{width:35px;height:35px;pointer-events:none}
+.mono .tile .icon,.mono .tile>img{filter:grayscale(1) brightness(1.28)}
+.tile.target{outline:2px solid var(--accent)}
+.tile:hover{transform:translateY(-2px)}
+.tile .x{color:white;background:#000b;border-radius:50%}
+#panel{position:fixed;right:12px;top:12px;bottom:12px;overflow:auto;width:min(334px,95vw);background:#141416fa;border:1px solid #ffffff26;backdrop-filter:none;box-shadow:0 16px 52px #0007;padding:18px;scrollbar-width:thin}
+body:has(#panel.open) main{margin-right:min(348px,48vw)}
+body:has(#panel.open) #clock{right:360px}
+#panel h3{margin:16px 0 9px;font-weight:600}
+#studio header{display:flex;align-items:center;justify-content:space-between;font-size:19px;font-weight:600}
+#studio label{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:34px;font-size:13px;color:#eee}
+#studio input{padding:0;margin:0;width:108px;height:24px}
+#studio input[type=checkbox]{width:17px;height:17px}
+#studio input[type=color]{width:48px}
+#studio input[type=file]{width:100%;height:32px;font-size:12px}
+#studio button,#studio select{background:#29292d;color:#fafafa;border:1px solid #fff2;border-radius:8px;font-size:12px;padding:7px;cursor:pointer}
+#studio button[aria-pressed=true],.walls button.sel{border-color:var(--accent)}
+#studio button:hover{background:#414145}
+#studio small{font-size:11px;color:#bfc0ca}
+#studio .presets{display:flex;gap:4px;margin:15px 0 8px}
+#panel .add{background:#eee;color:#111}
+.walls{flex-wrap:wrap}.walls button{min-width:64px}
+[hidden]{display:none!important}
+@media(max-height:550px){#time{font-size:23px}#date{font-size:11px}.logo{font-size:42px}.tiles{margin-top:16px}#search{margin-top:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+@media(max-width:760px){
+ #panel{width:47vw;min-width:212px;padding:10px}
+ body:has(#panel.open) main{margin-right:calc(47vw + 12px);padding-left:4px;padding-right:4px}
+ body:has(#panel.open) #clock{left:12px;right:auto;top:6px;text-align:left}
+ body:has(#panel.open) #time{font-size:18px}
+ #studio .presets,#studio label{flex-wrap:wrap}
+ body:has(#panel.open) #search{padding:0 8px}
+ body:has(#panel.open) #q{font-size:12px}
+}
+#panel #studio input[type=range]{flex:0 1 94px}
+#studio input[type=color]{flex:0 0 46px}
+#studio header{position:sticky;top:-18px;background:#141416;z-index:2;padding:8px 0}
+#panel .walls button[data-w=alpine]{background:#1c4050!important}
+
+#panel{max-height:none}#studio select{max-width:100%}#panel .walls button[data-w=alpine]{background-image:url(../assets/alpine-midnight.webp)!important;background-size:cover!important}#tiles .tile{max-width:100%}#panel input[type=file]{display:block}#tiles .tile .icon{pointer-events:none} #panel #studio button{width:auto}

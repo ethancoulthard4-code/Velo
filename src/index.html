@@ -1,7 +1,7 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src https: data:">
 <title>Velo</title><style>
-:root{--accent:#2ee6a8;--glass:.55;--bg:#000000;--chrome:rgba(8,10,12,.88);--chrome2:rgba(18,20,23,.82);--ink:#f2f5f4;--muted:#9aa5a1;--hover:rgba(255,255,255,.08);--line:rgba(255,255,255,.10)}
+:root{--accent:#dedee5;--glass:.55;--bg:#000000;--chrome:rgba(8,10,12,.88);--chrome2:rgba(18,20,23,.82);--ink:#f2f5f4;--muted:#9aa5a1;--hover:rgba(255,255,255,.08);--line:rgba(255,255,255,.10)}
 *{box-sizing:border-box;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
 html,body{height:100%}body{margin:0;overflow:hidden;color:var(--ink);background:var(--bg);font-size:13px}
 body.light{--bg:#e8f2ef;--chrome:rgba(244,250,248,.95);--chrome2:rgba(255,255,255,.92);--ink:#10222a;--muted:#55706a;--hover:rgba(10,60,50,.08);--line:rgba(10,60,50,.12)}
@@ -63,7 +63,7 @@ button.nav.on{color:var(--accent)}
 #tbCustom{display:flex;gap:3px}
 #addrWrap{flex:1;display:flex;align-items:center;gap:6px;height:34px;margin:0 6px;padding:0 6px 0 14px;border-radius:17px;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid transparent;transition:border-color .18s,box-shadow .18s,opacity .25s,max-width .25s}
 #addrWrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
-body.ontab #addrWrap{opacity:.55;max-width:520px}
+body.ontab #addrWrap{opacity:1;min-width:0}
 body.ontab #addrWrap:focus-within{opacity:1}
 #addr{flex:1;background:none;border:none;outline:none;color:var(--ink);font-size:13.5px;min-width:0}
 #addr::placeholder{color:var(--muted)}
@@ -109,6 +109,16 @@ body.incognito #incBadge{display:block}
 #splash.gone{opacity:0;pointer-events:none}
 #splash .word{font-size:30px;font-weight:700;letter-spacing:8px;color:#eafff8}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+body.vtabs[data-sidebar=hidden] #side{display:flex}
+body.vtabs[data-sidebar=hidden] #side>:not(#vtabsBox){display:none}
+body[data-sidebar=auto] #side{width:8px;padding:0;overflow:hidden}
+body[data-sidebar=auto] #side>*{visibility:hidden}
+body[data-sidebar=auto] #chrome{left:8px}
+body.minimal #tbCustom,#splash{display:none}
+#chrome,#side{transition:none}
+#side{overflow:auto;scrollbar-width:thin}
+#side>*{flex-shrink:0}
 </style></head><body>
 <div id="splash" title="Click to skip"><svg width="92" height="92" viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff5cf"/><stop offset="1" stop-color="#0ea873"/></linearGradient></defs><path d="M6 10 L34 10 L50 62 L66 10 L94 10 L58 92 L42 92Z" fill="url(#sg)"/><path d="M50 62 L66 10 L94 10 L58 92Z" fill="#ffffff2e"/><path d="M34 10 L50 62 L42 92 L6 10Z" fill="#00000022"/></svg><div class="word">VELO</div></div>
 <script>setTimeout(()=>document.getElementById('splash').classList.add('gone'),800);document.getElementById('splash').onclick=e=>e.currentTarget.classList.add('gone');</script>
@@ -285,11 +295,11 @@ function showSettings(force){
   const html=`<div class="item">Velo ${esc(S.version||'')}<small>Search engine: ${eng}</small></div>
   <h4>Appearance</h4>
   <div class="seg" id="themeSeg">${['dark','light','auto'].map(m=>`<button data-m="${m}" class="${P.themeMode===m?'sel':''}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
-  <label class="row">Accent <input type="color" id="accent" value="${esc(P.accent||'#2ee6a8')}"></label>
-  <label class="row">Glass transparency <input type="range" id="glass" min="15" max="90" value="${Math.round((P.glass??.55)*100)}"></label>
+  <label class="row">Accent <input type="color" id="accent" value="${esc(P.accent||'#dedee5')}"></label>
+  <label class="row">Glass transparency <input type="range" id="glass" min="0" max="90" value="${Math.round((P.glass??.55)*100)}"></label>
   <label class="row">Compact mode <input type="checkbox" id="compact" ${P.compact?'checked':''}></label>
   <label class="row">Vertical tabs <input type="checkbox" id="vtabs" ${P.verticalTabs?'checked':''}></label>
-  <label class="row">Sidebar <select id="sidebarMode">${['icons','labels','hidden'].map(m=>`<option ${P.sidebar===m?'selected':''}>${m}</option>`).join('')}</select></label>
+  <label class="row">Sidebar <select id="sidebarMode">${['icons','labels','hidden','auto'].map(m=>`<option ${P.sidebar===m?'selected':''}>${m}</option>`).join('')}</select></label>
   <h4>Toolbar buttons</h4><div class="checks">${tb.map(b=>`<label><input type="checkbox" data-tb="${b}" ${(P.toolbar||[]).includes(b)?'checked':''}> ${b}</label>`).join('')}</div>
   <h4>Pinned sites (sidebar)</h4>
   ${(P.pinned||[]).map((x,i)=>`<div class="item">${esc(x.name)}<small>${esc(x.url)}</small><button data-unpin="${i}">Remove</button></div>`).join('')}
@@ -378,15 +388,20 @@ const ICON={
  pin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'};
 const TB_ACTIONS={bookmarks:()=>showBookmarks(),history:()=>showHistory(),downloads:()=>showDownloads(),vault:()=>showVault(),wave:()=>toggleWave(),rewards:()=>{closePanel();velo.go('https://rewards.microsoft.com/');toast('Microsoft Rewards — sign in, then use Bing searches to earn');},extensions:()=>showExtensions(),sync:()=>showSync()};
 let lastLayout='';
+let railOpen=false;
+$('side').addEventListener('mouseenter',()=>{railOpen=true;if(S.prefs?.sidebar==='auto')applyPrefs()});
+$('side').addEventListener('mouseleave',()=>{railOpen=false;if(S.prefs?.sidebar==='auto')applyPrefs()});
 function applyPrefs(){
   const P=S.prefs||{};
-  document.documentElement.style.setProperty('--accent',P.accent||'#2ee6a8');
+  document.documentElement.style.setProperty('--accent',P.accent||'#dedee5');
   document.documentElement.style.setProperty('--glass',P.glass??.55);
-  try{localStorage.setItem('velo-accent',P.accent||'#2ee6a8');localStorage.setItem('velo-glass',P.glass??.55);}catch(e){}
+  try{localStorage.setItem('velo-accent',P.accent||'#dedee5');localStorage.setItem('velo-glass',P.glass??.55);}catch(e){}
   document.body.classList.toggle('compact',!!P.compact);
   document.body.classList.toggle('vtabs',!!P.verticalTabs);
-  document.body.dataset.sidebar=P.sidebar||'icons';
-  const left=P.verticalTabs?228:(P.sidebar==='labels'?184:P.sidebar==='hidden'?0:52);
+  const rail=P.minimal?'hidden':P.sidebar==='auto'&&railOpen?'icons':P.sidebar;
+  document.body.dataset.sidebar=rail||'icons';
+  document.body.classList.toggle('minimal',!!P.minimal);
+  const left=rail==='auto'?8:P.verticalTabs?228:rail==='labels'?184:rail==='hidden'?0:52;
   const top=P.compact?76:84;
   const key=left+'/'+top;
   if(key!==lastLayout){lastLayout=key;velo.setLayout({left,top});}
@@ -417,7 +432,7 @@ function render(){
   });
   document.querySelectorAll('#new').forEach(b=>b.onclick=()=>velo.newTab());
   if(active&&document.activeElement!==$('addr'))$('addr').value=(active.url&&!/^(file|about|data):/.test(active.url))?active.url:'';
-  $('addr').placeholder=document.body.classList.contains('ontab')?'Address bar — or use the search box below':'Search or enter address';
+  $('addr').placeholder=document.body.classList.contains('ontab')?'Search or enter address':'Search or enter address';
   $('star').classList.toggle('on',!!active&&S.bookmarks.some(b=>b.url===active.url));
   $('back').disabled=!active?.canGoBack;
   $('fwd').disabled=!active?.canGoForward;
@@ -507,3 +522,5 @@ document.addEventListener('keydown',e=>{
 });
 
 </script></body></html>
+
+
