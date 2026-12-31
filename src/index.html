@@ -1,107 +1,156 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src https: data:">
 <title>Velo</title><style>
-*{box-sizing:border-box;font-family:Segoe UI,system-ui,sans-serif}
-body{margin:0;height:100vh;padding-left:50px;overflow:hidden;color:#eafff8;background:linear-gradient(120deg,#07131a,#0a2e35 55%,#123a4a)}
-#tabs{display:flex;gap:6px;padding:8px 10px 0;align-items:end}
-.tab{display:flex;align-items:center;gap:7px;max-width:220px;padding:8px 10px;border-radius:12px 12px 0 0;
- background:rgba(255,255,255,.06);border:1px solid rgba(140,255,220,.14);border-bottom:none;cursor:pointer;font-size:13px}
-.tab.active{background:rgba(140,255,220,.16)}
-.tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tab img{width:15px;height:15px}
-.tab b{opacity:.6;font-weight:400;padding:0 2px}.tab b:hover{opacity:1}
-#new{border:none;background:rgba(140,255,220,.14);color:#b9ffe9;width:30px;height:30px;border-radius:10px;font-size:18px;cursor:pointer}
-#bar{display:flex;gap:7px;align-items:center;padding:8px 10px;background:rgba(255,255,255,.05);
- border-top:1px solid rgba(140,255,220,.16);backdrop-filter:blur(14px)}
-button.nav{width:36px;height:36px;border-radius:11px;border:1px solid rgba(140,255,220,.18);
- background:rgba(255,255,255,.06);color:#dffff2;font-size:16px;cursor:pointer}
-button.nav:hover{background:rgba(140,255,220,.18)}
-#addr{flex:1;height:38px;border-radius:19px;border:1px solid rgba(140,255,220,.25);padding:0 16px;
- background:rgba(0,0,0,.35);color:#fff;font-size:14px;outline:none}
-#addr:focus{border-color:#3ee6c4;box-shadow:0 0 0 3px rgba(62,230,196,.2)}
-#logo{font-weight:800;font-style:italic;font-size:19px;background:linear-gradient(90deg,#3ee6c4,#b6ff5e);
- -webkit-background-clip:text;background-clip:text;color:transparent;padding-right:2px}
-.panel{position:fixed;top:96px;right:10px;width:340px;max-height:70vh;overflow:auto;z-index:9;display:none;
- background:rgba(8,28,34,.96);border:1px solid rgba(140,255,220,.25);border-radius:16px;padding:12px}
-.panel.open{display:block}.panel h3{margin:2px 0 10px;font-size:14px}
-.item{padding:8px;border-radius:10px;cursor:pointer;font-size:13px}.item:hover{background:rgba(140,255,220,.12)}
-.item small{display:block;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#side{position:fixed;left:0;top:0;bottom:0;width:50px;background:rgba(5,20,28,.96);border-right:1px solid rgba(140,255,220,.16);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:10px;z-index:20}
-#side .v{font-size:28px;font-weight:900;font-style:italic;background:linear-gradient(135deg,#54ffd2,#18c98b);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:14px}
-#side button{width:42px;height:42px;border-radius:12px;border:none;background:transparent;color:#dffff2;font-size:19px;cursor:pointer}
-#side button:hover,#side button.on{background:rgba(46,230,168,.28)}
+:root{--accent:#2ee6a8;--glass:.55;--bg:#000000;--chrome:rgba(8,10,12,.88);--chrome2:rgba(18,20,23,.82);--ink:#f2f5f4;--muted:#9aa5a1;--hover:rgba(255,255,255,.08);--line:rgba(255,255,255,.10)}
+*{box-sizing:border-box;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+html,body{height:100%}body{margin:0;overflow:hidden;color:var(--ink);background:var(--bg);font-size:13px}
+body.light{--bg:#e8f2ef;--chrome:rgba(244,250,248,.95);--chrome2:rgba(255,255,255,.92);--ink:#10222a;--muted:#55706a;--hover:rgba(10,60,50,.08);--line:rgba(10,60,50,.12)}
+body.incognito{--bg:#140a24;--chrome:rgba(28,16,48,.95);--chrome2:rgba(38,22,64,.92)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* ---- sidebar ---- */
+#side{position:fixed;left:0;top:0;bottom:0;width:52px;background:var(--chrome);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:stretch;padding:8px 6px;gap:2px;z-index:30;transition:width .2s}
+body[data-sidebar=labels] #side{width:184px}
+body[data-sidebar=hidden] #side{display:none}
+body.vtabs #side{width:228px}
+#side button{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:9px;color:var(--muted);white-space:nowrap;overflow:hidden;transition:background .15s,color .15s}
+#side button span{display:none;font-size:13px}
+body[data-sidebar=labels] #side button span,body.vtabs #side button span{display:inline}
+#side button:hover{background:var(--hover);color:var(--ink)}
+#side button.on{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink)}
 #side .sp{flex:1}
-body.incognito{background:linear-gradient(120deg,#12081f,#24103d 55%,#160a2e)}
-.tab.incognito{background:rgba(170,120,255,.18);border-color:rgba(190,150,255,.4)}
-#incBadge{display:none;background:#7c3aed;color:#fff;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700}
+#pinned{display:flex;flex-direction:column;gap:2px}
+.sideLabel{display:none;padding:10px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+body[data-sidebar=labels] .sideLabel,body.vtabs .sideLabel{display:block}
+/* vertical tabs live in sidebar */
+#vtabsBox{display:none;flex-direction:column;gap:2px;overflow-y:auto;max-height:46vh}
+body.vtabs #vtabsBox{display:flex}
+/* ---- top chrome ---- */
+#chrome{position:fixed;top:0;right:0;left:52px;z-index:20;background:var(--chrome);transition:left .2s}
+body[data-sidebar=labels] #chrome{left:184px}
+body[data-sidebar=hidden] #chrome{left:0}
+body.vtabs #chrome{left:228px}
+#titlebar{display:flex;align-items:flex-end;height:42px;-webkit-app-region:drag;padding-left:8px}
+body.vtabs #titlebar{justify-content:flex-end}
+#tabs{display:flex;gap:4px;align-items:flex-end;flex:1;min-width:0;overflow:hidden;height:100%;padding-top:7px}
+body.vtabs #tabs{display:none}
+.tab{display:flex;align-items:center;gap:7px;flex:0 1 210px;min-width:44px;height:35px;padding:0 8px 0 11px;border-radius:9px 9px 0 0;background:transparent;color:var(--muted);cursor:pointer;-webkit-app-region:no-drag;transition:background .15s,color .15s;animation:tabIn .18s ease both}
+@keyframes tabIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tab:hover{background:var(--hover);color:var(--ink)}
+.tab.active{background:var(--chrome2);color:var(--ink);box-shadow:inset 0 2px 0 var(--accent)}
+.tab .tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab img{width:15px;height:15px;flex:none}
+.tabdot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;opacity:.7}
+.tab b{display:flex;padding:3px;border-radius:5px;opacity:0}
+.tab b svg{width:11px;height:11px}
+.tab:hover b,.tab.active b{opacity:.75}
+.tab b:hover{background:var(--hover);opacity:1}
+.tab.sleeping{opacity:.55}.tab .sleep{font-size:10px;font-style:italic;opacity:.8}
+#new{width:30px;height:30px;margin-bottom:2px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);-webkit-app-region:no-drag}
+#new:hover{background:var(--hover);color:var(--ink)}
+#winBtns{display:flex;align-self:flex-start;-webkit-app-region:no-drag}
+#winBtns button{width:46px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+#winBtns button:hover{background:var(--hover);color:var(--ink)}
+#winBtns #winClose:hover{background:#e81123;color:#fff}
+#winBtns svg{width:13px;height:13px}
+#bar{display:flex;gap:3px;align-items:center;height:42px;padding:0 8px;background:var(--chrome2);border-bottom:1px solid var(--line)}
+body.compact #bar{height:36px}body.compact #titlebar{height:36px}body.compact .tab{height:30px}
+button.nav{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:background .15s,color .15s}
+button.nav:hover{background:var(--hover);color:var(--ink)}
+button.nav:disabled{opacity:.3;cursor:default;background:none}
+button.nav.on{color:var(--accent)}
+#tbCustom{display:flex;gap:3px}
+#addrWrap{flex:1;display:flex;align-items:center;gap:6px;height:34px;margin:0 6px;padding:0 6px 0 14px;border-radius:17px;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid transparent;transition:border-color .18s,box-shadow .18s,opacity .25s,max-width .25s}
+#addrWrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+body.ontab #addrWrap{opacity:.55;max-width:520px}
+body.ontab #addrWrap:focus-within{opacity:1}
+#addr{flex:1;background:none;border:none;outline:none;color:var(--ink);font-size:13.5px;min-width:0}
+#addr::placeholder{color:var(--muted)}
+#star{width:28px;height:28px}
+#incBadge{display:none;background:#7c3aed;color:#fff;border-radius:9px;padding:4px 10px;font-size:12px;font-weight:600}
 body.incognito #incBadge{display:block}
-#splash{position:fixed;inset:0;z-index:99;background:radial-gradient(ellipse at 50% 30%,#0e4d4a,#07131a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s;cursor:pointer}#splash.gone{opacity:0;pointer-events:none}#splash .v{font-size:110px;font-weight:900;font-style:italic;line-height:1;background:linear-gradient(135deg,#54ffd2,#b6ff5e);-webkit-background-clip:text;background-clip:text;color:transparent;animation:vin 1s cubic-bezier(.2,.9,.3,1.2)}#splash .t{font-size:34px;font-weight:800;letter-spacing:6px;animation:vin 1.2s .15s both}#splash .a{width:280px;height:60px;background:linear-gradient(100deg,transparent,#3ee6c488,#b6ff5e66,transparent);filter:blur(18px);animation:aur 2.2s ease-in-out infinite alternate}@keyframes vin{from{opacity:0;transform:translateY(26px) scale(.85)}to{opacity:1;transform:none}}@keyframes aur{from{transform:translateX(-40px) skewX(-12deg);opacity:.5}to{transform:translateX(40px) skewX(12deg);opacity:1}}
-body.light{color:#10222a;background:linear-gradient(120deg,#eaf7f3,#d8f3ec 55%,#cfe9f7)}
-body.light #side{background:rgba(240,252,248,.97)} body.light #side button{color:#0b3b33}
-body.light .tab{background:rgba(255,255,255,.55);border-color:rgba(10,90,75,.2)} body.light .tab.active{background:rgba(62,230,196,.35)}
-body.light #bar{background:rgba(255,255,255,.55)} body.light button.nav{background:rgba(255,255,255,.7);color:#0b3b33;border-color:rgba(10,90,75,.25)}
-body.light #addr{background:#fff;color:#10222a} body.light .panel{background:rgba(248,255,252,.98);color:#10222a}
-.tab.sleeping{opacity:.55}
-#wavePanel{position:fixed;top:92px;right:0;bottom:0;width:340px;z-index:15;display:none;flex-direction:column;background:rgba(8,28,34,.97);border-left:1px solid rgba(140,255,220,.25);padding:12px}
-body.light #wavePanel{background:rgba(248,255,252,.98);color:#10222a}
-#wavePanel.open{display:flex} #waveMsgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
-.wmsg{padding:9px 12px;border-radius:14px;font-size:13px;white-space:pre-wrap;max-width:92%}
-.wmsg.me{align-self:flex-end;background:rgba(62,230,196,.3)} .wmsg.wave{align-self:flex-start;background:rgba(255,255,255,.1)}
-body.light .wmsg.wave{background:rgba(10,90,75,.1)}
-#wavePanel input,#wavePanel textarea{width:100%;margin:4px 0;padding:9px;border-radius:10px;border:1px solid rgba(140,255,220,.3);background:rgba(0,0,0,.25);color:inherit}
-
-button.nav:disabled{opacity:.32;cursor:default}button.nav:disabled:hover{background:rgba(255,255,255,.06)}
-.panel h3{display:flex;align-items:center;justify-content:space-between}
-.panel .px{border:none;background:transparent;color:inherit;font-size:15px;cursor:pointer;opacity:.7;padding:2px 6px}
-.panel .px:hover{opacity:1}
-.pbtn{display:block;width:100%;text-align:left;margin-top:8px;padding:9px 12px;border-radius:10px;border:1px solid rgba(140,255,220,.25);background:rgba(255,255,255,.06);color:inherit;cursor:pointer;font-size:13px}
-.pbtn:hover{background:rgba(140,255,220,.16)}
-.item button{margin-top:6px;padding:4px 10px;border-radius:8px;border:1px solid rgba(140,255,220,.3);background:rgba(255,255,255,.07);color:inherit;cursor:pointer;font-size:12px}
-#vaultPrompt{display:none;position:fixed;top:100px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(8,28,34,.97);color:#dffff2;border:1px solid rgba(140,255,220,.45);border-radius:14px;padding:10px 14px;font-size:13px;box-shadow:0 10px 30px #0008}
+/* ---- panels ---- */
+.panel{position:fixed;top:92px;right:10px;width:350px;max-height:calc(100vh - 110px);overflow:auto;z-index:40;display:none;background:color-mix(in srgb,var(--chrome) calc(var(--glass)*100%),transparent);backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.panel.open{display:block;animation:panelIn .2s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes panelIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.panel h3{margin:2px 0 10px;font-size:14px;display:flex;align-items:center;justify-content:space-between}
+.panel h4{margin:16px 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.panel .px{padding:2px 7px;opacity:.7;border-radius:6px}.panel .px:hover{opacity:1;background:var(--hover)}
+.item{padding:8px;border-radius:9px;cursor:pointer}.item:hover{background:var(--hover)}
+.item small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item button{margin-top:6px;padding:4px 10px;border-radius:7px;background:var(--hover);font-size:12px}
+.pbtn{display:block;width:100%;text-align:left;margin-top:7px;padding:9px 12px;border-radius:9px;background:var(--hover);transition:background .15s}
+.pbtn:hover{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.panel input[type=text],.panel input:not([type]),.panel input[type=password],.panel select{width:100%;margin:4px 0;padding:9px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
+.panel .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px}
+.panel .row input[type=color]{width:44px;height:28px;border:none;background:none;padding:0}
+.panel .row .kb{width:44px;text-align:center;text-transform:uppercase}
+.seg{display:flex;gap:4px}.seg button{flex:1;padding:8px;border-radius:9px;background:var(--hover);color:var(--muted)}
+.seg button.sel{background:color-mix(in srgb,var(--accent) 28%,transparent);color:var(--ink);font-weight:600}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:5px;text-transform:capitalize}
+.checks label{display:flex;gap:7px;align-items:center;padding:5px 2px}
+#vaultPrompt{display:none;position:fixed;top:96px;left:50%;transform:translateX(-50%);z-index:50;background:var(--chrome2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 12px 34px rgba(0,0,0,.4)}
 #vaultPrompt.show{display:flex;gap:10px;align-items:center}
-#vaultPrompt button{padding:6px 12px;border-radius:9px;border:1px solid rgba(140,255,220,.4);background:rgba(62,230,196,.25);color:inherit;cursor:pointer}
-body.light #vaultPrompt{background:#fff;color:#0b3b33}
-.panel input{width:100%;margin:4px 0;padding:9px;border-radius:10px;border:1px solid rgba(140,255,220,.3);background:rgba(0,0,0,.25);color:inherit}
-#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);z-index:50;background:rgba(8,28,34,.97);color:#dffff2;border:1px solid rgba(140,255,220,.4);border-radius:12px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.25s}
+#vaultPrompt button{padding:6px 12px;border-radius:8px;background:color-mix(in srgb,var(--accent) 28%,transparent)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);z-index:60;background:var(--chrome2);border:1px solid var(--line);border-radius:11px;padding:10px 16px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 12px 34px rgba(0,0,0,.4)}
 #toast.show{opacity:1;transform:translateX(-50%)}
-body.light #vaultPrompt{display:none;position:fixed;top:100px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(8,28,34,.97);color:#dffff2;border:1px solid rgba(140,255,220,.45);border-radius:14px;padding:10px 14px;font-size:13px;box-shadow:0 10px 30px #0008}
-#vaultPrompt.show{display:flex;gap:10px;align-items:center}
-#vaultPrompt button{padding:6px 12px;border-radius:9px;border:1px solid rgba(140,255,220,.4);background:rgba(62,230,196,.25);color:inherit;cursor:pointer}
-body.light #vaultPrompt{background:#fff;color:#0b3b33}
-.panel input{width:100%;margin:4px 0;padding:9px;border-radius:10px;border:1px solid rgba(140,255,220,.3);background:rgba(0,0,0,.25);color:inherit}
-#toast{background:#fff;color:#0b3b33}
-
-/* 1.7.2 alive polish: transform/opacity only, cheap */
-.tab{transition:background .18s,transform .18s}.tab:hover{transform:translateY(-1px)}
-#new{transition:transform .18s,background .18s}#new:hover{transform:scale(1.12) rotate(90deg);background:rgba(140,255,220,.3)}
-button.nav{transition:background .15s,transform .15s,box-shadow .15s}button.nav:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(62,230,196,.25)}button.nav:active{transform:scale(.94)}
-#addr{transition:border-color .18s,box-shadow .18s}
-#side button{transition:background .18s,transform .18s}#side button:hover{transform:scale(1.1)}
-.panel.open{animation:panelIn .22s cubic-bezier(.2,.9,.3,1.15)}
-#wavePanel.open{animation:waveIn .25s cubic-bezier(.2,.9,.3,1)}
-@keyframes panelIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
-@keyframes waveIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
-.pbtn{transition:background .15s,transform .15s}.pbtn:hover{transform:translateX(2px)}
-.wmsg{animation:panelIn .2s ease both}
+#wavePanel{position:fixed;top:84px;right:0;bottom:0;width:340px;z-index:35;display:none;flex-direction:column;background:color-mix(in srgb,var(--chrome) calc(var(--glass)*100%),transparent);backdrop-filter:blur(22px);border-left:1px solid var(--line);padding:14px}
+#wavePanel.open{display:flex;animation:waveIn .22s ease}
+@keyframes waveIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+#wavePanel h3{margin:2px 0 8px;font-size:14px}#wavePanel h3 small{color:var(--muted);font-weight:400}
+#waveMsgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.wmsg{padding:9px 12px;border-radius:13px;white-space:pre-wrap;max-width:92%;animation:panelIn .18s ease both}
+.wmsg.me{align-self:flex-end;background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.wmsg.wave{align-self:flex-start;background:var(--hover)}
+#wavePanel input,#wavePanel textarea{width:100%;margin:4px 0;padding:9px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);resize:none}
+#waveSend{width:auto;padding:0 16px;background:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--ink);font-weight:600}
+#splash{position:fixed;inset:0;z-index:99;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .4s;cursor:pointer}
+#splash.gone{opacity:0;pointer-events:none}
+#splash .word{font-size:30px;font-weight:700;letter-spacing:8px;color:#eafff8}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><div id="splash" title="Click to skip"><div class="a"></div><div class="v">V</div><div class="t">VELO</div></div><script>setTimeout(()=>document.getElementById('splash').classList.add('gone'),1400);document.getElementById('splash').onclick=e=>e.currentTarget.classList.add('gone');</script><aside id="side"><div class="v">V</div><button class="on" id="sHome" title="Home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3Z"/></svg></button><button id="sRewards" title="Microsoft Rewards"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/><path d="m12 6 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2L8.8 8.3 11 8Z" fill="currentColor" stroke="none"/></svg></button><div class="sp"></div><button id="sVault" title="Velo Vault"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg></button></aside>
-<div id="tabs"></div>
-<div id="bar">
- <div id="logo">Velo</div>
- <button class="nav" id="back" title="Back">←</button>
- <button class="nav" id="fwd" title="Forward">→</button>
- <button class="nav" id="reload" title="Reload">⟳</button>
- <button class="nav" id="home" title="Home (Echo)">⌂</button>
- <input id="addr" placeholder="Search or enter address" spellcheck="false">
- <button class="nav" id="star" title="Bookmark">☆</button>
- <button class="nav" id="bm" title="Bookmarks"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3 H18 V21 L12 16 L6 21Z"/></svg></button>
- <button class="nav" id="hist" title="History"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7 V12 L16 14"/></svg></button><button class="nav" id="inc" title="New incognito tab (Ctrl+Shift+N)">🕶</button><button class="nav" id="sync" title="Sync / export">⇅</button><button class="nav" id="ext" title="Extensions">🧩</button><button class="nav" id="dlBtn" title="Downloads">⬇</button><button class="nav" id="vaultBtn" title="Velo Vault">🔐</button><button class="nav" id="settingsBtn" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg></button><button class="nav" id="waveBtn" title="Wave AI">🌊</button><div id="incBadge">Incognito — nothing saved</div>
+</style></head><body>
+<div id="splash" title="Click to skip"><svg width="92" height="92" viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff5cf"/><stop offset="1" stop-color="#0ea873"/></linearGradient></defs><path d="M6 10 L34 10 L50 62 L66 10 L94 10 L58 92 L42 92Z" fill="url(#sg)"/><path d="M50 62 L66 10 L94 10 L58 92Z" fill="#ffffff2e"/><path d="M34 10 L50 62 L42 92 L6 10Z" fill="#00000022"/></svg><div class="word">VELO</div></div>
+<script>setTimeout(()=>document.getElementById('splash').classList.add('gone'),800);document.getElementById('splash').onclick=e=>e.currentTarget.classList.add('gone');</script>
+<aside id="side" aria-label="Sidebar">
+ <button id="sHome" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Home</span></button>
+ <button id="sBm" title="Bookmarks"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span>Bookmarks</span></button>
+ <button id="sHist" title="History"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3.5 2"/></svg><span>History</span></button>
+ <button id="sDl" title="Downloads"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg><span>Downloads</span></button>
+ <div class="sideLabel">Tabs</div><div id="vtabsBox"></div>
+ <div class="sideLabel">Pinned</div><div id="pinned"></div>
+ <div class="sp"></div>
+ <button id="sRewards" title="Microsoft Rewards"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg><span>Rewards</span></button>
+ <button id="sWave" title="Wave AI"><svg viewBox="0 0 24 24"><path d="M2 16c3-6 6-9 10-9 3 0 5 2 5 5 0 4-4 6-7 5M2 20c4-3 8-4 12-3 3 .7 6 0 8-2"/></svg><span>Wave AI</span></button>
+ <button id="sVault" title="Velo Vault"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg><span>Vault</span></button>
+ <button id="sSettings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg><span>Settings</span></button>
+</aside>
+<div id="chrome">
+ <div id="titlebar"><div id="tabs" role="tablist"></div>
+  <div id="winBtns">
+   <button id="winMin" title="Minimise" aria-label="Minimise"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+   <button id="winMax" title="Maximise / restore" aria-label="Maximise or restore"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button>
+   <button id="winClose" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+ </div>
+ <div id="bar">
+  <button class="nav" id="back" title="Back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="nav" id="fwd" title="Forward" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="nav" id="reload" title="Reload" aria-label="Reload"></button>
+  <button class="nav" id="home" title="Home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>
+  <div id="addrWrap"><input id="addr" placeholder="Search or enter address" spellcheck="false" aria-label="Address bar">
+   <button class="nav" id="star" title="Bookmark this page" aria-label="Bookmark"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg></button></div>
+  <div id="tbCustom"></div>
+  <button class="nav" id="settingsBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg></button>
+  <button class="nav" id="menuBtn" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+  <div id="incBadge">Incognito — nothing saved</div>
+ </div>
 </div>
 <div class="panel" id="panel"></div><div id="vaultPrompt"></div><div id="toast"></div>
-<div id="wavePanel"><h3 style="margin:2px 0 8px">🌊 Wave AI <small style="opacity:.6">via Echo</small></h3>
+<div id="wavePanel"><h3>Wave AI <small>via Echo</small></h3>
 <div id="waveAuth"></div><div id="waveMsgs"></div>
 <textarea id="waveInput" rows="2" placeholder="Ask Wave…"></textarea>
-<button id="waveSend" class="nav" style="width:auto;padding:0 14px">Send</button></div>
+<button id="waveSend" class="nav">Send</button></div>
 <script>
 let S={tabs:[],bookmarks:[],history:[],extensions:[],downloads:[]};
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -123,7 +172,7 @@ function openPanel(title,html,wire,force){
   if(!force&&p.classList.contains('open')&&p.dataset.t===title){closePanel();return false;}
   closeWaveSilent();
   p.dataset.t=title;
-  p.innerHTML=`<h3>${esc(title)}<button class="px" id="panelX" title="Close">✕</button></h3>`+html;
+  p.innerHTML=`<h3>${esc(title)}<button class="px" id="panelX" title="Close" aria-label="Close">✕</button></h3>`+html;
   p.classList.add('open');
   $('panelX').onclick=closePanel;
   if(wire)wire(p);
@@ -143,7 +192,7 @@ function wireItems(p){
 }
 function showBookmarks(force){
   const items=S.bookmarks||[];
-  const html=items.length?items.map(b=>`<div class="item" data-url="${esc(b.url)}">${esc(b.title||b.url)}<small>${esc(b.url)}</small><button data-unbm="${esc(b.url)}">Remove</button></div>`).join(''):'<div class="item">No bookmarks yet — tap ☆ on a page</div>';
+  const html=items.length?items.map(b=>`<div class="item" data-url="${esc(b.url)}">${esc(b.title||b.url)}<small>${esc(b.url)}</small><button data-unbm="${esc(b.url)}">Remove</button></div>`).join(''):'<div class="item">No bookmarks yet — tap the star on a page</div>';
   openPanel('Bookmarks',html,p=>{wireItems(p);
     p.querySelectorAll('[data-unbm]').forEach(b=>b.onclick=async()=>{await velo.removeBookmark(b.dataset.unbm);toast('Bookmark removed');showBookmarks(true);});
   },force);
@@ -174,7 +223,7 @@ function showExtensions(force){
   },force);
 }
 function showSync(force){
-  openPanel('Sync','<p style="font-size:12px;opacity:.75">Account sync uses your Echo account. Your Vault + bookmarks/history are encrypted on this device with your Vault master password BEFORE upload — Echo only stores an unreadable blob. Export/import still works offline.</p><button id="syncPush" class="pbtn">⬆ Push to Echo account</button><button id="syncPull" class="pbtn">⬇ Pull from Echo account</button><button id="exp" class="pbtn">Export data (file)</button> <button id="imp" class="pbtn">Import data (file)</button>',p=>{
+  openPanel('Sync','<p style="font-size:12px;opacity:.75">Account sync uses your Echo account. Your Vault + bookmarks/history are encrypted on this device with your Vault master password BEFORE upload — Echo only stores an unreadable blob. Export/import still works offline.</p><button id="syncPush" class="pbtn">↑ Push to Echo account</button><button id="syncPull" class="pbtn">↓ Pull from Echo account</button><button id="exp" class="pbtn">Export data (file)</button> <button id="imp" class="pbtn">Import data (file)</button>',p=>{
     $('exp').onclick=async()=>{const r=await velo.exportData();toast(r&&r.ok?'Exported':'Export cancelled');};
     $('imp').onclick=async()=>{const r=await velo.importData();toast(r&&r.ok?'Imported':'Import cancelled/failed');};
     $('syncPush').onclick=async()=>{const r=await velo.syncPush();toast(r.ok?'Synced to Echo ✓ v'+r.version:(r.error||'Sync failed'));};
@@ -187,7 +236,7 @@ async function showVault(force){
   if(!st.exists){
     openPanel('Velo Vault','<p style="font-size:12px;opacity:.8">Your passwords. Your vault. Your control.<br>Encrypted on this device with a master password. If you forget it, nobody can recover the vault — not even us.</p><input id="vPw" type="password" placeholder="Create master password (8+)"><input id="vPw2" type="password" placeholder="Repeat master password"><button id="vCreate" class="pbtn">Create Vault</button>',p=>{
       $('vCreate').onclick=async()=>{if($('vPw').value!==$('vPw2').value){toast('Passwords do not match');return;}
-        const r=await velo.vaultCreate($('vPw').value);toast(r.ok?'Vault created 🔐':r.error);if(r.ok)showVault(true);};
+        const r=await velo.vaultCreate($('vPw').value);toast(r.ok?'Vault created':r.error);if(r.ok)showVault(true);};
     },force);return;
   }
   if(!st.unlocked){
@@ -200,14 +249,14 @@ async function showVault(force){
   const html=(items.length?items.map(e=>`<div class="item">${esc(e.site||e.url)}<small>${esc(e.username)} · ${esc(e.url)}</small><button data-fill="${e.id}">Fill on this site</button> <button data-reveal="${e.id}">Show</button> <button data-del="${e.id}">Delete</button></div>`).join(''):'<div class="item">No logins yet</div>')
    +'<h3 style="margin-top:14px">Add login</h3><input id="nSite" placeholder="Site (e.g. GitHub)"><input id="nUrl" placeholder="https://…"><input id="nUser" placeholder="Username / email"><input id="nPass" type="text" placeholder="Password"><button id="nGen" class="pbtn">Generate strong password</button><button id="nAdd" class="pbtn">Save login</button>'
    +'<button id="vSavePage" class="pbtn">Save login typed on current page</button>'
-   +'<button id="vPush" class="pbtn">⬆ Sync push (Echo account)</button><button id="vPull" class="pbtn">⬇ Sync pull (Echo account)</button>'
+   +'<button id="vPush" class="pbtn">↑ Sync push (Echo account)</button><button id="vPull" class="pbtn">↓ Sync pull (Echo account)</button>'
    +'<button id="vLock" class="pbtn">Lock Vault</button>';
   openPanel('Velo Vault',html,p=>{
     p.querySelectorAll('[data-fill]').forEach(b=>b.onclick=async()=>{const x=await velo.vaultFill(b.dataset.fill);toast(x.ok?'Filled ✓':x.error);if(x.ok)closePanel();});
     p.querySelectorAll('[data-reveal]').forEach(b=>b.onclick=async()=>{const x=await velo.vaultReveal(b.dataset.reveal);b.textContent=x.ok?x.password:'?';});
     p.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await velo.vaultRemove(b.dataset.del);toast('Deleted');showVault(true);});
     $('nGen').onclick=async()=>{const x=await velo.vaultGenerate();$('nPass').value=x.password;};
-    $('nAdd').onclick=async()=>{const x=await velo.vaultUpsert({site:$('nSite').value,url:$('nUrl').value,username:$('nUser').value,password:$('nPass').value});toast(x.ok?'Saved 🔐':x.error);if(x.ok)showVault(true);};
+    $('nAdd').onclick=async()=>{const x=await velo.vaultUpsert({site:$('nSite').value,url:$('nUrl').value,username:$('nUser').value,password:$('nPass').value});toast(x.ok?'Saved':x.error);if(x.ok)showVault(true);};
     $('vSavePage').onclick=async()=>{const x=await velo.vaultSaveFromPage();toast(x.ok?'Saved login for '+x.site:x.error);if(x.ok)showVault(true);};
     $('vPush').onclick=async()=>{const x=await velo.syncPush();toast(x.ok?'Synced ✓ v'+x.version:x.error);};
     $('vPull').onclick=async()=>{const x=await velo.syncPull();toast(x.ok?(x.note||'Pulled ✓'):x.error);showVault(true);};
@@ -219,32 +268,57 @@ function renderVaultPrompt(){
   const el=$('vaultPrompt'),vp=S.vaultPrompt;
   if(!vp||promptDismissedFor===vp.url){el.classList.remove('show');el.innerHTML='';return;}
   let inner='';
-  if(!vp.exists) inner=`🔐 Save passwords with Velo Vault? <button id="vpOpen">Set up</button>`;
-  else if(vp.locked) inner=`🔐 Vault locked — unlock to autofill ${esc(vp.host)} <button id="vpOpen">Unlock</button>`;
-  else if(vp.matches&&vp.matches.length) inner=`🔐 Autofill ${esc(vp.matches[0].username||vp.host)}? <button id="vpFill">Fill</button>`;
-  else inner=`🔐 Save this login to Vault? <button id="vpSave">Save</button>`;
+  if(!vp.exists) inner=`Save passwords with Velo Vault? <button id="vpOpen">Set up</button>`;
+  else if(vp.locked) inner=`Vault locked — unlock to autofill ${esc(vp.host)} <button id="vpOpen">Unlock</button>`;
+  else if(vp.matches&&vp.matches.length) inner=`Autofill ${esc(vp.matches[0].username||vp.host)}? <button id="vpFill">Fill</button>`;
+  else inner=`Save this login to Vault? <button id="vpSave">Save</button>`;
   el.innerHTML=inner+'<button id="vpX">✕</button>';el.classList.add('show');
   $('vpX').onclick=()=>{promptDismissedFor=vp.url;renderVaultPrompt();};
   const o=$('vpOpen');if(o)o.onclick=()=>showVault();
   const f=$('vpFill');if(f)f.onclick=async()=>{const x=await velo.vaultFill(vp.matches[0].id);toast(x.ok?'Filled ✓':x.error);promptDismissedFor=vp.url;renderVaultPrompt();};
-  const sv=$('vpSave');if(sv)sv.onclick=async()=>{const x=await velo.vaultSaveFromPage();toast(x.ok?'Saved 🔐':x.error);if(x.ok){promptDismissedFor=vp.url;renderVaultPrompt();}};
+  const sv=$('vpSave');if(sv)sv.onclick=async()=>{const x=await velo.vaultSaveFromPage();toast(x.ok?'Saved':x.error);if(x.ok){promptDismissedFor=vp.url;renderVaultPrompt();}};
 }
+
 function showSettings(force){
-  const eng=S.searchEngine==='bing'?'Bing':'DuckDuckGo';
+  const P=S.prefs||{}, eng=S.searchEngine==='bing'?'Bing':'DuckDuckGo';
+  const tb=['bookmarks','history','downloads','vault','wave','rewards','extensions','sync'];
   const html=`<div class="item">Velo ${esc(S.version||'')}<small>Search engine: ${eng}</small></div>
+  <h4>Appearance</h4>
+  <div class="seg" id="themeSeg">${['dark','light','auto'].map(m=>`<button data-m="${m}" class="${P.themeMode===m?'sel':''}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
+  <label class="row">Accent <input type="color" id="accent" value="${esc(P.accent||'#2ee6a8')}"></label>
+  <label class="row">Glass transparency <input type="range" id="glass" min="15" max="90" value="${Math.round((P.glass??.55)*100)}"></label>
+  <label class="row">Compact mode <input type="checkbox" id="compact" ${P.compact?'checked':''}></label>
+  <label class="row">Vertical tabs <input type="checkbox" id="vtabs" ${P.verticalTabs?'checked':''}></label>
+  <label class="row">Sidebar <select id="sidebarMode">${['icons','labels','hidden'].map(m=>`<option ${P.sidebar===m?'selected':''}>${m}</option>`).join('')}</select></label>
+  <h4>Toolbar buttons</h4><div class="checks">${tb.map(b=>`<label><input type="checkbox" data-tb="${b}" ${(P.toolbar||[]).includes(b)?'checked':''}> ${b}</label>`).join('')}</div>
+  <h4>Pinned sites (sidebar)</h4>
+  ${(P.pinned||[]).map((x,i)=>`<div class="item">${esc(x.name)}<small>${esc(x.url)}</small><button data-unpin="${i}">Remove</button></div>`).join('')}
+  <input id="pinName" placeholder="Name"><input id="pinUrl" placeholder="example.com"><button id="pinAdd" class="pbtn">Pin site</button>
+  <h4>Keyboard shortcuts (Ctrl + key)</h4>
+  ${[['newTab','New tab'],['closeTab','Close tab'],['address','Address bar'],['incognito','Incognito (Ctrl+Shift+key)']].map(([k,l])=>`<label class="row">${l} <input class="kb" data-kb="${k}" maxlength="1" value="${esc((P.keybinds||{})[k]||'')}"></label>`).join('')}
+  <h4>Browser</h4>
   <button id="setSearch" class="pbtn">Search engine: ${eng} (tap to switch)</button>
-  <button id="setRewards" class="pbtn">🎁 Microsoft Rewards</button>
+  <button id="setRewards" class="pbtn">Microsoft Rewards</button>
   <p style="font-size:12px;opacity:.75;margin:6px 2px">Rewards points are earned by Microsoft, not Velo: sign in with your Microsoft account and use Bing searches to earn. Velo can't grant points itself.</p>
-  <button id="setTheme" class="pbtn">Theme: ${S.theme==='light'?'Light':'Dark'} (tap to switch)</button>
   <button id="setBm" class="pbtn">Bookmarks (${(S.bookmarks||[]).length})</button>
   <button id="setHist" class="pbtn">History</button>
   <button id="setDl" class="pbtn">Downloads</button>
   <button id="setExt" class="pbtn">Extensions</button>
-  <button id="setVault" class="pbtn">🔐 Velo Vault</button>
+  <button id="setVault" class="pbtn">Velo Vault</button>
   <button id="setSync" class="pbtn">Account sync (Echo)</button>
   <button id="setClear" class="pbtn">Clear history</button>`;
   openPanel('Settings',html,p=>{
-    $('setTheme').onclick=async()=>{await velo.toggleTheme();showSettings(true);};
+    p.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=async()=>{await velo.setPrefs({themeMode:b.dataset.m});showSettings(true);});
+    $('accent').oninput=e=>velo.setPrefs({accent:e.target.value});
+    $('glass').oninput=e=>velo.setPrefs({glass:e.target.value/100});
+    $('compact').onchange=e=>velo.setPrefs({compact:e.target.checked});
+    $('vtabs').onchange=e=>velo.setPrefs({verticalTabs:e.target.checked});
+    $('sidebarMode').onchange=e=>velo.setPrefs({sidebar:e.target.value});
+    p.querySelectorAll('[data-tb]').forEach(c=>c.onchange=()=>{const list=[...p.querySelectorAll('[data-tb]:checked')].map(x=>x.dataset.tb);velo.setPrefs({toolbar:list});});
+    p.querySelectorAll('[data-unpin]').forEach(b=>b.onclick=async()=>{const pinned=(S.prefs.pinned||[]).filter((_,i)=>i!==+b.dataset.unpin);await velo.setPrefs({pinned});showSettings(true);});
+    $('pinAdd').onclick=async()=>{const n=$('pinName').value.trim(),u=$('pinUrl').value.trim();if(!n||!u){toast('Name + address needed');return;}
+      await velo.setPrefs({pinned:[...(S.prefs.pinned||[]),{name:n,url:/^https?:\/\//.test(u)?u:'https://'+u}]});showSettings(true);};
+    p.querySelectorAll('[data-kb]').forEach(inp=>inp.onchange=async()=>{const kb={...(S.prefs.keybinds||{})};kb[inp.dataset.kb]=inp.value.toLowerCase();await velo.setPrefs({keybinds:kb});toast('Shortcut updated');});
     $('setSearch').onclick=async()=>{const next=S.searchEngine==='bing'?'duckduckgo':'bing';await velo.setSearchEngine(next);try{localStorage.setItem('velo-search',next)}catch(e){} toast(next==='bing'?'Bing search on — sign in to Microsoft to earn Rewards':'DuckDuckGo search on');showSettings(true);};
     $('setRewards').onclick=()=>{closePanel();velo.go('https://rewards.microsoft.com/');toast('Sign in with your Microsoft account — use Bing to earn points');};
     $('setBm').onclick=()=>showBookmarks(true);
@@ -280,27 +354,76 @@ function renderWaveAuth(){
     $('wPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('wLogin').click();});
   }
 }
+
+const ICON={
+ back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ fwd:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+ reload:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg>',
+ stop:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg>',
+ bookmarks:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
+ history:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3.5 2"/></svg>',
+ downloads:'<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>',
+ vault:'<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg>',
+ wave:'<svg viewBox="0 0 24 24"><path d="M2 16c3-6 6-9 10-9 3 0 5 2 5 5 0 4-4 6-7 5M2 20c4-3 8-4 12-3 3 .7 6 0 8-2"/></svg>',
+ rewards:'<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>',
+ extensions:'<svg viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M6 7h12v5a6 6 0 0 1-12 0zM12 18v3"/></svg>',
+ sync:'<svg viewBox="0 0 24 24"><path d="M7 4v13m0 0-3.5-3.5M7 17l3.5-3.5M17 20V7m0 0 3.5 3.5M17 7l-3.5 3.5"/></svg>',
+ settings:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>',
+ incognito:'<svg viewBox="0 0 24 24"><path d="M3 10h18M5 10a7 7 0 0 1 14 0M4 16h4l2 3h4l2-3h4"/></svg>',
+ menu:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ pin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'};
+const TB_ACTIONS={bookmarks:()=>showBookmarks(),history:()=>showHistory(),downloads:()=>showDownloads(),vault:()=>showVault(),wave:()=>toggleWave(),rewards:()=>{closePanel();velo.go('https://rewards.microsoft.com/');toast('Microsoft Rewards — sign in, then use Bing searches to earn');},extensions:()=>showExtensions(),sync:()=>showSync()};
+let lastLayout='';
+function applyPrefs(){
+  const P=S.prefs||{};
+  document.documentElement.style.setProperty('--accent',P.accent||'#2ee6a8');
+  document.documentElement.style.setProperty('--glass',P.glass??.55);
+  try{localStorage.setItem('velo-accent',P.accent||'#2ee6a8');localStorage.setItem('velo-glass',P.glass??.55);}catch(e){}
+  document.body.classList.toggle('compact',!!P.compact);
+  document.body.classList.toggle('vtabs',!!P.verticalTabs);
+  document.body.dataset.sidebar=P.sidebar||'icons';
+  const left=P.verticalTabs?228:(P.sidebar==='labels'?184:P.sidebar==='hidden'?0:52);
+  const top=P.compact?76:84;
+  const key=left+'/'+top;
+  if(key!==lastLayout){lastLayout=key;velo.setLayout({left,top});}
+  // toolbar custom buttons
+  const tb=$('tbCustom');
+  tb.innerHTML=(P.toolbar||[]).map(b=>`<button class="nav" data-tb="${b}" title="${b[0].toUpperCase()+b.slice(1)}" aria-label="${b}">${ICON[b]||''}</button>`).join('');
+  tb.querySelectorAll('[data-tb]').forEach(el=>el.onclick=()=>TB_ACTIONS[el.dataset.tb]());
+  // sidebar pinned
+  const pin=$('pinned');
+  pin.innerHTML=(P.pinned||[]).map((x,i)=>`<button data-pin="${i}" title="${esc(x.name)}">${ICON.pin}<span>${esc(x.name)}</span></button>`).join('');
+  pin.querySelectorAll('[data-pin]').forEach(el=>el.onclick=()=>{closePanel();velo.go(P.pinned[+el.dataset.pin].url);});
+}
 function render(){
   const active=S.tabs.find(t=>t.id===S.activeId);
   document.body.classList.toggle('incognito',!!active?.incognito);
   document.body.classList.toggle('light',S.theme==='light');
+  document.body.classList.toggle('ontab',!!active&&/newtab\.html/.test(active.url||''));
+  applyPrefs();
   renderWaveAuth(); renderVaultPrompt();
-  $('tabs').innerHTML=S.tabs.map(t=>`<div class="tab ${t.id===S.activeId?'active':''} ${t.incognito?'incognito':''} ${t.sleeping?'sleeping':''}" data-id="${t.id}">
-    ${t.favicon?`<img src="${esc(t.favicon)}">`:''}<span>${esc(t.loading?'Loading…':(t.sleeping?'💤 ':'')+(t.title||'New Tab'))}</span><b data-close="${t.id}" title="Close tab">✕</b></div>`).join('')
-    +'<button id="new" title="New tab (Ctrl+T)">+</button>';
+  $('tabs').innerHTML=S.tabs.map(t=>`<div class="tab ${t.id===S.activeId?'active':''} ${t.incognito?'incognito':''} ${t.sleeping?'sleeping':''}" data-id="${t.id}" role="tab" aria-selected="${t.id===S.activeId}" title="${esc(t.title||'New Tab')}">
+    ${t.favicon?`<img src="${esc(t.favicon)}" alt="">`:`<span class="tabdot"></span>`}<span class="tt">${esc(t.loading?'Loading…':(t.title||'New Tab'))}</span>${t.sleeping?'<span class="sleep" title="Sleeping tab">z</span>':''}<b data-close="${t.id}" title="Close tab" aria-label="Close tab">${ICON.x}</b></div>`).join('')
+    +`<button id="new" title="New tab" aria-label="New tab">${ICON.plus}</button>`;
+  $('vtabsBox').innerHTML=$('tabs').innerHTML;
   document.querySelectorAll('.tab').forEach(el=>el.onclick=e=>{
-    if(e.target.dataset.close){e.stopPropagation();velo.closeTab(+e.target.dataset.close);}
+    const c=e.target.closest('[data-close]');
+    if(c){e.stopPropagation();velo.closeTab(+c.dataset.close);}
     else velo.activate(+el.dataset.id);
   });
-  $('new').onclick=()=>velo.newTab();
+  document.querySelectorAll('#new').forEach(b=>b.onclick=()=>velo.newTab());
   if(active&&document.activeElement!==$('addr'))$('addr').value=(active.url&&!/^(file|about|data):/.test(active.url))?active.url:'';
-  $('star').textContent=active&&S.bookmarks.some(b=>b.url===active.url)?'★':'☆';
+  $('addr').placeholder=document.body.classList.contains('ontab')?'Address bar — or use the search box below':'Search or enter address';
+  $('star').classList.toggle('on',!!active&&S.bookmarks.some(b=>b.url===active.url));
   $('back').disabled=!active?.canGoBack;
   $('fwd').disabled=!active?.canGoForward;
-  $('reload').textContent=active?.loading?'✕':'⟳';
+  $('reload').innerHTML=active?.loading?ICON.stop:ICON.reload;
   $('reload').title=active?.loading?'Stop loading':'Reload';
   $('sHome').classList.toggle('on',!!active&&/newtab\.html/.test(active.url||''));
-  // Keep an open Downloads panel live (progress) without stealing clicks.
   const p=$('panel');
   if(p.classList.contains('open')&&p.dataset.t==='Downloads')showDownloads(true);
 }
@@ -316,25 +439,44 @@ $('sHome').onclick=()=>{closePanel();velo.home();};
 $('sRewards').onclick=()=>{closePanel();velo.go('https://rewards.microsoft.com/');toast('Microsoft Rewards — sign in, then use Bing searches to earn');};
 $('star').onclick=async()=>{
   const r=await velo.toggleBookmark();
-  if(r&&r.ok)toast(r.bookmarked?'Bookmarked ★':'Bookmark removed');
+  if(r&&r.ok)toast(r.bookmarked?'Bookmarked':'Bookmark removed');
   else toast((r&&r.error)||'Cannot bookmark this page');
 };
-$('bm').onclick=()=>showBookmarks();
-$('hist').onclick=()=>showHistory();
-$('dlBtn').onclick=()=>showDownloads();
-$('ext').onclick=()=>showExtensions();
-$('sync').onclick=()=>showSync();
+
+
+
+
+
 $('settingsBtn').onclick=()=>showSettings();
-$('vaultBtn').onclick=()=>showVault();
+
 $('sVault').onclick=()=>showVault();
-$('inc').onclick=()=>{closePanel();velo.newIncognito();toast('Incognito tab — nothing saved');};
+$('sBm').onclick=()=>showBookmarks();
+$('sHist').onclick=()=>showHistory();
+$('sDl').onclick=()=>showDownloads();
+$('sSettings').onclick=()=>showSettings();
+$('sWave').onclick=toggleWave;
+$('winMin').onclick=()=>velo.winMinimize();
+$('winMax').onclick=()=>velo.winMaximize();
+$('winClose').onclick=()=>velo.winClose();
+if(velo.onWinState)velo.onWinState(s=>document.body.classList.toggle('maximized',!!s.maximized));
+$('menuBtn').onclick=()=>{
+  const items=[['New tab',()=>velo.newTab()],['New incognito tab',()=>{closePanel();velo.newIncognito();toast('Incognito tab — nothing saved');}],
+  ['Bookmarks',()=>showBookmarks(true)],['History',()=>showHistory(true)],['Downloads',()=>showDownloads(true)],
+  ['Extensions',()=>showExtensions(true)],['Sync / export',()=>showSync(true)],['Velo Vault',()=>showVault(true)],
+  ['Wave AI',()=>{closePanel();toggleWave();}],['Microsoft Rewards',()=>TB_ACTIONS.rewards()],['Settings',()=>showSettings(true)]];
+  openPanel('Menu',items.map((x,i)=>`<div class="item" data-menu="${i}">${x[0]}</div>`).join(''),p=>{
+    p.querySelectorAll('[data-menu]').forEach(el=>el.onclick=()=>items[+el.dataset.menu][1]());
+  });
+};
+
 let waveHist=[],waveChallenge=null;
-$('waveBtn').onclick=()=>{
+function toggleWave(){
   const w=$('wavePanel');
   if(w.classList.contains('open')){closeWave();return;}
   closePanelSilent();w.classList.add('open');renderWaveAuth();syncInset();
   setTimeout(()=>{const i=S.waveUser?$('waveInput'):$('wUser');if(i)i.focus();},50);
-};
+}
+
 function closePanelSilent(){const p=$('panel');p.classList.remove('open');p.dataset.t='';}
 async function waveSend(){
   const inp=$('waveInput'),msg=inp.value.trim();if(!msg)return;
@@ -344,7 +486,7 @@ async function waveSend(){
   box.innerHTML+=`<div class="wmsg me">${esc(msg)}</div>`;box.scrollTop=box.scrollHeight;
   try{
     const r=await velo.waveChat({message:msg,history:waveHist});
-    const reply=r.ok?r.reply:('⚠️ '+(r.error||'Wave error'));
+    const reply=r.ok?r.reply:(''+(r.error||'Wave error'));
     box.innerHTML+=`<div class="wmsg wave">${esc(reply)}</div>`;box.scrollTop=box.scrollHeight;
     if(r.ok){waveHist.push({role:'user',text:msg},{role:'wave',text:reply});waveHist=waveHist.slice(-12);}
   }finally{$('waveSend').disabled=false;inp.focus();}
@@ -354,12 +496,14 @@ $('waveInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closePanel();closeWave();return;}
   const k=e.key.toLowerCase();
-  if(e.ctrlKey&&e.shiftKey&&k==='n'){e.preventDefault();velo.newIncognito();}
-  else if(e.ctrlKey&&k==='t'){e.preventDefault();velo.newTab();}
-  else if(e.ctrlKey&&k==='w'&&S.activeId){e.preventDefault();velo.closeTab(S.activeId);}
-  else if(e.ctrlKey&&k==='l'){e.preventDefault();$('addr').focus();$('addr').select();}
+  const kb=(S.prefs||{}).keybinds||{newTab:'t',closeTab:'w',address:'l',incognito:'n'};
+  if(e.ctrlKey&&e.shiftKey&&k===kb.incognito){e.preventDefault();velo.newIncognito();}
+  else if(e.ctrlKey&&k===kb.newTab){e.preventDefault();velo.newTab();}
+  else if(e.ctrlKey&&k===kb.closeTab&&S.activeId){e.preventDefault();velo.closeTab(S.activeId);}
+  else if(e.ctrlKey&&k===kb.address){e.preventDefault();$('addr').focus();$('addr').select();}
   else if(e.ctrlKey&&k==='r'){e.preventDefault();velo.reload();}
   else if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();velo.back();}
   else if(e.altKey&&e.key==='ArrowRight'){e.preventDefault();velo.forward();}
 });
+
 </script></body></html>

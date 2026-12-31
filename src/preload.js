@@ -40,6 +40,12 @@ contextBridge.exposeInMainWorld('velo', {
   syncPush: () => ipcRenderer.invoke('sync:push'),
   syncPull: () => ipcRenderer.invoke('sync:pull'),
   setInset: r => ipcRenderer.invoke('ui:inset', r),
+  setLayout: l => ipcRenderer.invoke('ui:layout', l),
+  setPrefs: p => ipcRenderer.invoke('prefs:set', p),
+  winMinimize: () => ipcRenderer.invoke('win:minimize'),
+  winMaximize: () => ipcRenderer.invoke('win:maximize'),
+  winClose: () => ipcRenderer.invoke('win:close'),
+  onWinState: cb => ipcRenderer.on('win-state', (_e, s) => cb(s)),
   onState: cb => ipcRenderer.on('state', (_e, s) => cb(s)),
   onFocusAddr: cb => ipcRenderer.on('focus-addr', () => cb()),
   onUpdateProgress: cb => ipcRenderer.on('update-progress', (_e, pct) => cb(pct))

@@ -47,9 +47,10 @@
     "pack:win:installer": "electron-builder --win nsis",
     "start": "electron .",
     "release:win": "electron-builder --win nsis zip --publish always",
-    "test:buttons": "electron . --no-sandbox"
+    "test:buttons": "electron . --no-sandbox",
+    "postinstall": "node scripts/extract-assets.js"
   },
-  "version": "1.7.2",
+  "version": "1.8.0",
   "dependencies": {
     "electron-updater": "^6.8.11"
   }

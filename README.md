@@ -57,3 +57,11 @@ Built-in password manager: master password → scrypt → AES-256-GCM, encrypted
 ## v1.7.2 — alive polish + Microsoft Rewards
 - New tab feels alive: drifting aurora ribbons, twinkling stars, subtle mouse parallax, staggered tile entrance, tile hover lift+glow, search focus glow, smooth panel/tab transitions. Transform/opacity only, pauses when hidden, respects prefers-reduced-motion.
 - Microsoft Rewards: sidebar medal button + Rewards tile open rewards.microsoft.com; Settings can switch search to Bing. Points are earned by Microsoft — sign in with your Microsoft account and use Bing searches. Velo cannot grant points itself, and no automated/farming searches are done (against Rewards terms).
+
+## v1.8.0 — smoked glass & midnight black
+- Frameless window: custom title/tab bar with integrated minimise/maximise/close, no blue Windows title bar, drag region + edge resize.
+- Decluttered toolbar (customisable, max 6; rest in ⋯ menu), monochrome SVG icons, no emoji, no duplicate branding.
+- Collapsible sidebar (icons / icons+labels / hidden) with bookmarks, history, downloads, Rewards, Wave, Vault, settings, pinned sites; optional vertical tabs.
+- New tab: photorealistic aurora wallpaper (Ethan's image, upscaled from 480×270), smoked-glass search/tiles, folded-ribbon V, live clock, labelled Customise. Address bar goes minimal on new tab so search isn't duplicated.
+- Customisation that genuinely works: light/dark/auto, accent colour, glass transparency, compact mode, vertical tabs, sidebar mode, toolbar buttons, pinned sites, keyboard shortcut letters (Ctrl+key), wallpaper gallery (aurora colour / violet / dusk / AMOLED / midnight mono) + upload your own, custom shortcuts.
+- Wallpaper binary ships as `assets/alpine-midnight.webp.b64` and is decoded by `scripts/extract-assets.js` on `npm install` (postinstall), because snapshot pushes are text-only.
